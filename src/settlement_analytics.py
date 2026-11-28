@@ -173,9 +173,9 @@ def analyze_news_sentiment(expiry_date: str, conn: sqlite3.Connection, days_back
         return {
             "has_news": False,
             "sentiment": "neutral",
-            "sentiment_label": "⚖️ เป็นกลาง (ไม่มีข่าวสำคัญ)",
-            "sentiment_badge": "⚖️ เป็นกลาง",
-            "sentiment_class": "text-slate-400 bg-slate-800 border-slate-700",
+            "sentiment_label": "Neutral (ไม่มีข่าวสำคัญ)",
+            "sentiment_badge": "Neutral",
+            "sentiment_class": "text-zinc-400 bg-white/[0.04] border-white/[0.08]",
             "bullish_count": 0,
             "bearish_count": 0,
             "neutral_count": 0,
@@ -201,27 +201,27 @@ def analyze_news_sentiment(expiry_date: str, conn: sqlite3.Connection, days_back
 
         title_lower = (ev.get("event") or "").lower()
         ev_sentiment = "neutral"
-        sentiment_tag = "⚖️ เป็นกลาง"
+        sentiment_tag = "Neutral"
 
         # Check title keywords
         if any(kw in title_lower for kw in bull_keywords):
             ev_sentiment = "bullish"
-            sentiment_tag = "🐂 กระทิง (ปัจจัยบวก)"
+            sentiment_tag = "Bullish (ปัจจัยบวก)"
             bullish_score += weight
         elif any(kw in title_lower for kw in bear_keywords):
             ev_sentiment = "bearish"
-            sentiment_tag = "🐻 หมี (ปัจจัยลบ)"
+            sentiment_tag = "Bearish (ปัจจัยลบ)"
             bearish_score += weight
         else:
             # Check economic indicators
             if "cpi" in title_lower or "pce" in title_lower or "inflation" in title_lower:
                 ev_sentiment = "bearish"
-                sentiment_tag = "🐻 หมี (เงินเฟ้อกดดัน)"
+                sentiment_tag = "Bearish (เงินเฟ้อ)"
                 bearish_score += weight
             elif "fomc" in title_lower or "federal funds" in title_lower:
-                sentiment_tag = "⚡ ผันผวนสูง (ดอกเบี้ย)"
+                sentiment_tag = "High Vol (FOMC)"
             elif "unemployment" in title_lower or "claims" in title_lower:
-                sentiment_tag = "📊 ตลาดแรงงาน"
+                sentiment_tag = "Labor Market"
 
         enriched_events.append({
             "date": ev.get("date"),
@@ -238,21 +238,21 @@ def analyze_news_sentiment(expiry_date: str, conn: sqlite3.Connection, days_back
     # Overall sentiment determination
     if bullish_score > bearish_score + 1:
         sentiment = "bullish"
-        sentiment_label = "🐂 กระทิง (Bullish Sentiment)"
-        sentiment_badge = "🐂 กระทิง"
-        sentiment_class = "text-emerald-400 bg-emerald-500/10 border-emerald-500/30"
+        sentiment_label = "Bullish Sentiment"
+        sentiment_badge = "Bullish"
+        sentiment_class = "text-emerald-400 bg-emerald-500/10 border-emerald-500/20"
         summary_th = f"บรรยากาศข่าวสารมหภาคเป็นเชิงบวกต่อตลาด คริปโตมีแรงหนุนและแรงซื้อผลักดัน (Bull Score: {bullish_score})"
     elif bearish_score > bullish_score + 1:
         sentiment = "bearish"
-        sentiment_label = "🐻 หมี (Bearish Sentiment)"
-        sentiment_badge = "🐻 หมี"
-        sentiment_class = "text-rose-400 bg-rose-500/10 border-rose-500/30"
+        sentiment_label = "Bearish Sentiment"
+        sentiment_badge = "Bearish"
+        sentiment_class = "text-rose-400 bg-rose-500/10 border-rose-500/20"
         summary_th = f"ข่าวสารและปัจจัยเศรษฐกิจมหภาคกดดันตลาด มีแรงเทขายจากความกังวล (Bear Score: {bearish_score})"
     else:
         sentiment = "neutral"
-        sentiment_label = "⚖️ เป็นกลาง (Neutral Sentiment)"
-        sentiment_badge = "⚖️ เป็นกลาง"
-        sentiment_class = "text-slate-300 bg-slate-800 border-slate-700"
+        sentiment_label = "Neutral Sentiment"
+        sentiment_badge = "Neutral"
+        sentiment_class = "text-zinc-300 bg-white/[0.04] border-white/[0.08]"
         summary_th = f"ปัจจัยข่าวบวกและลบหักล้างกัน หรือตลาดซึมซับข่าวก่อนหน้าเรียบร้อยแล้ว (มี {high_count} ข่าวระดับ High)"
 
     return {
@@ -290,7 +290,7 @@ def analyze_pinning_and_gex_flow(expiry_result: Dict[str, Any], milestones_info:
     # 2. Pinning Flow Direction Analysis
     flow_status = "unknown"
     flow_label = "-"
-    flow_badge_class = "bg-slate-700 text-slate-400"
+    flow_badge_class = "bg-white/[0.04] text-zinc-400 border border-white/[0.06]"
     flow_desc = ""
     dist_improved_usd = 0.0
     dist_improved_pct = 0.0
@@ -301,15 +301,15 @@ def analyze_pinning_and_gex_flow(expiry_result: Dict[str, Any], milestones_info:
 
         if dist_after < dist_before:
             flow_status = "flow_in"
-            flow_label = "🎯 ไหลเข้า Pinning"
-            flow_badge_class = "bg-emerald-500/20 text-emerald-300 border border-emerald-500/30"
+            flow_label = "Flow In (Pinning)"
+            flow_badge_class = "bg-emerald-500/10 text-emerald-400 border border-emerald-500/20"
             dist_improved_usd = round(dist_before - dist_after, 2)
             dist_improved_pct = round(dist_improved_usd / max_pain * 100.0, 2)
             flow_desc = f"ราคาดึงดูดเข้าหา Max Pain (${max_pain:,.0f}) แคบลง +${dist_improved_usd:,.0f} (+{dist_improved_pct:.2f}%)"
         else:
             flow_status = "flow_out"
-            flow_label = "💨 หลุด/ไหลออกห่าง"
-            flow_badge_class = "bg-amber-500/20 text-amber-300 border border-amber-500/30"
+            flow_label = "Flow Out (Drift)"
+            flow_badge_class = "bg-amber-500/10 text-amber-400 border border-amber-500/20"
             dist_worsened_usd = round(dist_after - dist_before, 2)
             dist_worsened_pct = round(dist_worsened_usd / max_pain * 100.0, 2)
             flow_desc = f"ราคาไหลหลุดห่างจาก Max Pain (${max_pain:,.0f}) กว้างขึ้น -${dist_worsened_usd:,.0f} (-{dist_worsened_pct:.2f}%)"
@@ -320,26 +320,26 @@ def analyze_pinning_and_gex_flow(expiry_result: Dict[str, Any], milestones_info:
     if dist_mp_pct is not None:
         abs_mp_pct = abs(dist_mp_pct)
         if abs_mp_pct <= 0.5:
-            pin_badge = "🎯 แม่นยำสูง (±0.5%)"
-            pin_badge_class = "bg-emerald-500/20 text-emerald-300 border border-emerald-500/30"
+            pin_badge = "Exact Pin (±0.5%)"
+            pin_badge_class = "bg-emerald-500/10 text-emerald-400 border border-emerald-500/20"
             pin_summary = f"Settle สำเร็จในระยะแม่นยำสูง (ห่าง Max Pain เพียง {dist_mp_pct:+.2f}%)"
         elif abs_mp_pct <= 1.0:
-            pin_badge = "✓ เข้าโซน (±1.0%)"
-            pin_badge_class = "bg-teal-500/20 text-teal-300 border border-teal-500/30"
+            pin_badge = "Zone Pin (±1.0%)"
+            pin_badge_class = "bg-teal-500/10 text-teal-400 border border-teal-500/20"
             pin_summary = f"Settle สำเร็จในโซน Pinning (ห่าง Max Pain {dist_mp_pct:+.2f}%)"
         else:
-            pin_badge = f"✕ หลุด ({dist_mp_pct:+.2f}%)"
-            pin_badge_class = "bg-rose-500/20 text-rose-300 border border-rose-500/30"
+            pin_badge = f"Miss ({dist_mp_pct:+.2f}%)"
+            pin_badge_class = "bg-rose-500/10 text-rose-400 border border-rose-500/20"
             pin_summary = f"Settle หลุดจุด Max Pain ห่าง {dist_mp_pct:+.2f}% (${dist_mp_usd:+,.2f})"
     else:
         pin_badge = "-"
-        pin_badge_class = "bg-slate-700 text-slate-400"
+        pin_badge_class = "bg-white/[0.04] text-zinc-400"
         pin_summary = "ไม่มีข้อมูล Max Pain"
 
     # 4. GEX Sweep vs Containment Analysis
     gex_status = "unknown"
     gex_label = "-"
-    gex_class = "bg-slate-700 text-slate-400"
+    gex_class = "bg-white/[0.04] text-zinc-400"
     gex_desc = ""
     dist_c1_usd = round(settle - c1, 2) if (settle and c1) else None
     dist_c1_pct = round(dist_c1_usd / c1 * 100.0, 2) if (dist_c1_usd is not None and c1) else None
@@ -348,23 +348,23 @@ def analyze_pinning_and_gex_flow(expiry_result: Dict[str, Any], milestones_info:
 
     if settle and c1 and settle > c1:
         gex_status = "call_sweep"
-        gex_label = f"🐂 Call Sweep (+{dist_c1_pct:.1f}%)"
-        gex_class = "bg-emerald-500/20 text-emerald-300 border border-emerald-500/40"
+        gex_label = f"Call Sweep (+{dist_c1_pct:.1f}%)"
+        gex_class = "bg-emerald-500/10 text-emerald-400 border border-emerald-500/20"
         gex_desc = f"เกิด Call Wall Sweep! ทะลุแนวต้าน Call 1 (${c1:,.0f}) ขึ้นไป +${dist_c1_usd:,.0f} (+{dist_c1_pct:.2f}%) ทำให้ Dealer ต้องเร่งซื้อ Spot Hedging (Short Gamma Squeeze)"
     elif settle and p1 and settle < p1:
         gex_status = "put_sweep"
-        gex_label = f"🐻 Put Sweep ({dist_p1_pct:.1f}%)"
-        gex_class = "bg-rose-500/20 text-rose-300 border border-rose-500/40"
+        gex_label = f"Put Sweep ({dist_p1_pct:.1f}%)"
+        gex_class = "bg-rose-500/10 text-rose-400 border border-rose-500/20"
         gex_desc = f"เกิด Put Wall Sweep! ทุบหลุดแนวรับ Put 1 (${p1:,.0f}) ลงไป ${dist_p1_usd:,.0f} ({dist_p1_pct:.2f}%) ตลาดเกิด Gamma Squeeze ฝั่งขาย"
     elif settle and p1 and c1:
         gex_status = "contained"
-        gex_label = "🛡️ ในกรอบ GEX (P1–C1)"
-        gex_class = "bg-blue-500/20 text-blue-300 border border-blue-500/30"
+        gex_label = "Contained (P1–C1)"
+        gex_class = "bg-sky-500/10 text-sky-400 border border-sky-500/20"
         gex_desc = f"ราคาวิ่งอยู่ในกรอบปลอดภัยระหว่าง Put Wall (${p1:,.0f}) ถึง Call Wall (${c1:,.0f}) ไม่เกิดการ Sweep หลุดแนวรับต้านหลัก"
     else:
         gex_status = "unknown"
-        gex_label = "ไม่มีข้อมูลกรอบ"
-        gex_class = "bg-slate-700 text-slate-400"
+        gex_label = "No Range Data"
+        gex_class = "bg-white/[0.04] text-zinc-400"
         gex_desc = "-"
 
     # 5. Top OI Dynamics
@@ -744,8 +744,8 @@ def compute_weekly_horizon_stats(conn: sqlite3.Connection) -> Dict[str, Any]:
         settled_in_p2_c2 = None
         settled_in_outer_range = None
         status = "in_progress"
-        badge = "⏳ กำลังติดตาม"
-        badge_class = "bg-amber-500/20 text-amber-300 border border-amber-500/30"
+        badge = "Tracking"
+        badge_class = "bg-amber-500/10 text-amber-300 border border-amber-500/20"
 
         dist_to_c1_pct = round((current_spot - base_c1) / base_c1 * 100, 2) if (base_c1 and current_spot) else None
         dist_to_c2_pct = round((current_spot - base_c2) / base_c2 * 100, 2) if (base_c2 and current_spot) else None
@@ -756,18 +756,18 @@ def compute_weekly_horizon_stats(conn: sqlite3.Connection) -> Dict[str, Any]:
             if base_p1 <= settle_price <= base_c1:
                 settled_in_7d_range = True
                 status = "contained"
-                badge = "🛡️ Settle ในกรอบ P1–C1"
-                badge_class = "bg-emerald-500/20 text-emerald-300 border border-emerald-500/40"
+                badge = "In Range P1–C1"
+                badge_class = "bg-emerald-500/10 text-emerald-400 border border-emerald-500/25"
             elif settle_price > base_c1:
                 settled_in_7d_range = False
                 status = "call_breakout"
-                badge = f"🐂 ทะลุ Call #1 (+{dist_to_c1_pct}%)"
-                badge_class = "bg-rose-500/20 text-rose-300 border border-rose-500/40"
+                badge = f"Above C1 (+{dist_to_c1_pct}%)"
+                badge_class = "bg-rose-500/10 text-rose-400 border border-rose-500/25"
             else:
                 settled_in_7d_range = False
                 status = "put_breakdown"
-                badge = f"🐻 หลุด Put #1 ({dist_to_p1_pct}%)"
-                badge_class = "bg-rose-500/20 text-rose-300 border border-rose-500/40"
+                badge = f"Below P1 ({dist_to_p1_pct}%)"
+                badge_class = "bg-rose-500/10 text-rose-400 border border-rose-500/25"
 
             if base_p2 and base_c2:
                 low_p2_c2 = min(base_p2, base_c2)
@@ -778,14 +778,14 @@ def compute_weekly_horizon_stats(conn: sqlite3.Connection) -> Dict[str, Any]:
                 settled_in_outer_range = (lower_outer <= settle_price <= upper_outer)
         elif not is_settled and base_p1 and base_c1 and current_spot:
             if base_p1 <= current_spot <= base_c1:
-                badge = "🛡️ ปัจจุบันอยู่ในกรอบ P1–C1"
-                badge_class = "bg-emerald-500/20 text-emerald-300 border border-emerald-500/40"
+                badge = "In Range P1–C1"
+                badge_class = "bg-emerald-500/10 text-emerald-400 border border-emerald-500/25"
             elif current_spot > base_c1:
-                badge = f"⚠️ ปัจจุบันเหนือ Call #1 (+{dist_to_c1_pct}%)"
-                badge_class = "bg-amber-500/20 text-amber-300 border border-amber-500/40"
+                badge = f"Above C1 (+{dist_to_c1_pct}%)"
+                badge_class = "bg-amber-500/10 text-amber-400 border border-amber-500/25"
             else:
-                badge = f"⚠️ ปัจจุบันใต้ Put #1 ({dist_to_p1_pct}%)"
-                badge_class = "bg-rose-500/20 text-rose-300 border border-rose-500/40"
+                badge = f"Below P1 ({dist_to_p1_pct}%)"
+                badge_class = "bg-rose-500/10 text-rose-400 border border-rose-500/25"
 
         base_dt = datetime.strptime(base_snap["snapshot_time_bkk"][:10], "%Y-%m-%d")
         exp_dt = datetime.strptime(exp, "%Y-%m-%d")
