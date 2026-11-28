@@ -1,248 +1,306 @@
 {% extends "base.html" %}
 
-{% block title %}BTC Options Pinning Dashboard - All-in-One{% endblock %}
+{% block title %}BTC Options Pinning Terminal{% endblock %}
 
 {% block content %}
 <style>
-  /* High-Contrast Timeline Slider */
+  /* Sleek Precision Timeline Scrubber */
   #timelineSlider {
     -webkit-appearance: none;
     appearance: none;
-    height: 10px;
-    background: #1e293b; /* Dark slate track, distinct from dark card bg */
-    border: 1.5px solid #3b82f6; /* Vivid blue border */
+    height: 4px;
+    background: rgba(255, 255, 255, 0.12);
     border-radius: 9999px;
     outline: none;
-    box-shadow: inset 0 2px 4px rgba(0,0,0,0.6);
+    transition: background 150ms ease;
+  }
+  #timelineSlider:hover {
+    background: rgba(255, 255, 255, 0.18);
   }
   #timelineSlider::-webkit-slider-thumb {
     -webkit-appearance: none;
     appearance: none;
-    width: 22px;
-    height: 22px;
+    width: 14px;
+    height: 14px;
     border-radius: 50%;
-    background: #10b981; /* Emerald Green */
-    border: 2.5px solid #ffffff;
+    background: #f4f4f5;
+    border: 2px solid #10b981;
     cursor: pointer;
-    box-shadow: 0 0 12px rgba(16, 185, 129, 0.9), 0 2px 5px rgba(0,0,0,0.5);
-    transition: transform 0.15s ease, box-shadow 0.15s ease;
+    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.6);
+    transition: transform 140ms cubic-bezier(0.22, 1, 0.36, 1), border-color 140ms ease;
   }
   #timelineSlider::-webkit-slider-thumb:hover {
-    transform: scale(1.25);
-    box-shadow: 0 0 18px rgba(52, 211, 153, 1), 0 3px 8px rgba(0,0,0,0.6);
+    transform: scale(1.2);
+    border-color: #34d399;
   }
   #timelineSlider::-moz-range-thumb {
-    width: 22px;
-    height: 22px;
+    width: 14px;
+    height: 14px;
     border-radius: 50%;
-    background: #10b981;
-    border: 2.5px solid #ffffff;
+    background: #f4f4f5;
+    border: 2px solid #10b981;
     cursor: pointer;
-    box-shadow: 0 0 12px rgba(16, 185, 129, 0.9);
   }
   #timelineSlider::-moz-range-track {
-    background: #1e293b;
-    border: 1.5px solid #3b82f6;
-    height: 10px;
+    background: rgba(255, 255, 255, 0.12);
+    height: 4px;
     border-radius: 9999px;
   }
 </style>
+
 {% if not snap %}
-<div class="bg-darkcard border border-darkborder rounded-xl p-8 text-center text-slate-400">
-  <div class="text-3xl mb-2">📭</div>
-  <div class="text-lg font-bold text-white mb-2">ยังไม่มีข้อมูล Snapshot ในระบบ</div>
-  <p class="text-sm mb-4">กดปุ่ม "⚡ รัน Snapshot ตอนนี้" ด้านบนเพื่อดึงข้อมูลจริงรอบแรกจาก Deribit</p>
+<div class="term-panel p-10 text-center text-zinc-400">
+  <div class="w-10 h-10 rounded-lg bg-white/[0.04] border border-white/[0.08] flex items-center justify-center mx-auto mb-3 text-zinc-400">
+    <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>
+  </div>
+  <div class="text-sm font-semibold text-zinc-100 mb-1">ยังไม่มีข้อมูล Snapshot ในระบบ</div>
+  <p class="text-xs text-zinc-400">รอสักครู่หรือรันคำสั่งเก็บ Snapshot เพื่อดึงข้อมูลจริงรอบแรกจาก Deribit</p>
 </div>
 {% else %}
 
+{% set weekly_big = (big_expiries | selectattr('kind', 'equalto', 'weekly') | list | first) %}
+{% set monthly_big = (big_expiries | selectattr('kind', 'equalto', 'monthly') | list | first) or (big_expiries | selectattr('kind', 'equalto', 'quarterly') | list | first) %}
+
 <!-- ====================================================================== -->
-<!-- 1. EXECUTIVE SUMMARY: สรุปวิเคราะห์ OVERALL ทิศทางรายวัน รายสัปดาห์ รายเดือน -->
+<!-- 1. MARKET INTELLIGENCE BRIEF (DAILY / WEEKLY / MONTHLY OUTLOOK)        -->
 <!-- ====================================================================== -->
-<div class="bg-gradient-to-r from-[#0c162d] via-[#111f3d] to-[#0c162d] border border-blue-500/30 rounded-2xl p-4 sm:p-5 shadow-2xl mb-4">
-  <div class="flex items-center justify-between pb-3 border-b border-[#1e2f54]/70 mb-3">
-    <div class="flex items-center space-x-2">
-      <span class="text-lg">🧭</span>
-      <h2 class="text-base sm:text-lg font-bold text-white tracking-tight">สรุปวิเคราะห์ทิศทางตลาดและ Price Pinning (Market Intelligence Outlook)</h2>
+<section class="term-panel p-4 mb-4">
+  <div class="flex flex-col sm:flex-row sm:items-center justify-between pb-3 border-b border-white/[0.06] mb-3 gap-2">
+    <div class="flex items-center gap-2">
+      <svg class="w-4 h-4 text-zinc-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/></svg>
+      <h2 class="text-sm font-semibold text-zinc-100 tracking-tight">สรุปวิเคราะห์ทิศทางตลาดและ Price Pinning</h2>
     </div>
-    <div class="flex flex-wrap items-center gap-2">
-      <span class="text-xs px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 font-semibold border border-emerald-500/40 flex items-center gap-1.5 shadow-sm" title="ระบบดึงข้อมูล Deribit API และบันทึกสถิติลงฐานข้อมูลอัตโนมัติ 06:00, 15:30, 21:00 น.">
-        <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse inline-block"></span>
-        <span>ออโต้เก็บข้อมูล: ทำงาน 24 ชม. (รอบถัดไป: {% if sched_info and sched_info.next_jobs %}{{ sched_info.next_jobs[0].next_run }}{% else %}15:30 น.{% endif %})</span>
+    <div class="flex flex-wrap items-center gap-2 font-mono text-[11px]">
+      <span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded bg-emerald-500/10 text-emerald-400 border border-emerald-500/20" title="Auto-collector 06:00, 15:30, 21:00 BKK">
+        <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
+        <span>NEXT: {% if sched_info and sched_info.next_jobs %}{{ sched_info.next_jobs[0].next_run }}{% else %}15:30 BKK{% endif %}</span>
       </span>
-      <span class="text-xs px-2.5 py-0.5 rounded-full bg-blue-500/20 text-blue-300 font-semibold border border-blue-500/30">
-        อัปเดตล่าสุด: {{ snap.snapshot_time_bkk }}
+      <span class="px-2 py-0.5 rounded bg-white/[0.04] text-zinc-300 border border-white/[0.07]">
+        UPDATED {{ snap.snapshot_time_bkk }}
       </span>
     </div>
   </div>
 
-  <div class="grid grid-cols-1 md:grid-cols-3 gap-3.5 text-xs">
+  <div class="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs">
     <!-- Daily Outlook -->
-    <div class="bg-[#0b1326]/80 p-3.5 rounded-xl border border-[#1d2d4f] flex flex-col justify-between">
+    <div class="term-subpanel p-3.5 flex flex-col justify-between">
       <div>
-        <div class="flex items-center justify-between mb-1.5">
-          <span class="font-bold text-emerald-400 flex items-center gap-1">
-            <span>📌 ทิศทางรายวัน (Daily Expiry: {{ snap.expiry_date }})</span>
-          </span>
-          <span class="text-[10px] text-slate-400 font-mono">เหลือ {{ snap.hours_to_expiry }} ชม.</span>
+        <div class="flex items-center justify-between pb-2 mb-2 border-b border-white/[0.05]">
+          <span class="font-semibold text-emerald-400 text-xs">Daily Expiry ({{ snap.expiry_date }})</span>
+          <span class="text-[11px] text-zinc-400 font-mono tabular-nums">{{ snap.hours_to_expiry }}h left</span>
         </div>
-        <div class="space-y-1.5 text-slate-300">
-          <div>• <strong>เป้าหมาย Pinning หลัก:</strong> <span class="text-amber-400 font-bold">${{ "{:,.0f}".format(snap.max_pain) }}</span> (ตรงกับ Top OI Strike รวม)</div>
-          <div>• <strong>กรอบปลอดภัย (Walls):</strong> รับ <span class="text-rose-400 font-bold">${{ "{:,.0f}".format(snap.put1_strike) }}</span> (P1) — ต้าน <span class="text-emerald-400 font-bold">${{ "{:,.0f}".format(snap.call1_strike) }}</span> (C1) [กว้างเพียง {{ "{:.2f}%".format((snap.call1_strike - snap.put1_strike) / snap.put1_strike * 100) }}]</div>
-          <div>• <strong>Dealer GEX Regime:</strong> ${{ "{:+,.0f}".format(snap.net_gex_usd / 1000000) }}M (Short Gamma ใต้ Flip ${{ "{:,.0f}".format(snap.gamma_flip) if snap.gamma_flip else "-" }}) บ่งชี้ความผันผวนสูง มีแรงดูดกลับเข้าหา Max Pain ก่อน 15:00 น.</div>
+        <div class="space-y-1.5 text-zinc-300 leading-relaxed">
+          <div class="flex justify-between gap-2">
+            <span class="text-zinc-400">เป้าหมาย Max Pain</span>
+            <span class="font-mono font-semibold text-amber-400 tabular-nums">${{ "{:,.0f}".format(snap.max_pain) }}</span>
+          </div>
+          <div class="flex justify-between gap-2">
+            <span class="text-zinc-400">กรอบ P1 – C1</span>
+            <span class="font-mono tabular-nums">
+              <span class="text-rose-400">${{ "{:,.0f}".format(snap.put1_strike) }}</span>
+              <span class="text-zinc-500">–</span>
+              <span class="text-emerald-400">${{ "{:,.0f}".format(snap.call1_strike) }}</span>
+              <span class="text-zinc-500">({{ "{:.1f}%".format((snap.call1_strike - snap.put1_strike) / snap.put1_strike * 100) if snap.put1_strike else "-" }})</span>
+            </span>
+          </div>
+          <div class="flex justify-between gap-2">
+            <span class="text-zinc-400">Dealer Net GEX</span>
+            <span class="font-mono tabular-nums {% if (snap.net_gex_usd or 0) >= 0 %}text-emerald-400{% else %}text-rose-400{% endif %}">
+              ${{ "{:+,.1f}".format((snap.net_gex_usd or 0) / 1000000) }}M
+              <span class="text-zinc-500">(Flip ${{ "{:,.0f}".format(snap.gamma_flip) if snap.gamma_flip else "-" }})</span>
+            </span>
+          </div>
         </div>
       </div>
-      <div class="mt-2.5 pt-2 border-t border-slate-800 text-[11px] text-emerald-400 font-medium">
-        🎯 โอกาส Settle ในกรอบ P1–C1: <strong>100%</strong> ตามสถิติสะสม
+      <div class="mt-2.5 pt-2 border-t border-white/[0.05] text-[11px] text-zinc-400 flex items-center justify-between">
+        <span>Settle ในกรอบ P1–C1 สะสม</span>
+        <span class="font-mono font-semibold text-emerald-400 tabular-nums">{{ overall_stats.range.in_range_pct if overall_stats else "-" }}%</span>
       </div>
     </div>
 
-    <!-- Weekly Outlook -->
-    <div class="bg-[#0b1326]/80 p-3.5 rounded-xl border border-[#1d2d4f] flex flex-col justify-between">
+    <!-- Weekly Outlook (Dynamic from big_expiries) -->
+    <div class="term-subpanel p-3.5 flex flex-col justify-between">
       <div>
-        <div class="flex items-center justify-between mb-1.5">
-          <span class="font-bold text-blue-400 flex items-center gap-1">
-            <span>📅 ทิศทางรายสัปดาห์ (Weekly Expiry: 30 ต.ค. / 6 พ.ย.)</span>
-          </span>
-          <span class="text-[10px] text-slate-400 font-mono">วันศุกร์ 15:00</span>
+        <div class="flex items-center justify-between pb-2 mb-2 border-b border-white/[0.05]">
+          <span class="font-semibold text-sky-400 text-xs">Weekly Expiry{% if weekly_big %} ({{ weekly_big.expiry_date }}){% endif %}</span>
+          <span class="text-[11px] text-zinc-400 font-mono tabular-nums">{% if weekly_big %}{{ weekly_big.hours_to_expiry }}h left{% else %}Fri 15:00{% endif %}</span>
         </div>
-        <div class="space-y-1.5 text-slate-300">
-          <div>• <strong>ระดับ Max Pain ประจำสัปดาห์:</strong> <span class="text-amber-400 font-bold">$82,000</span> (สูงกว่า Spot ปัจจุบัน)</div>
-          <div>• <strong>Call/Put Concentration:</strong> Call Wall ขยับขึ้นไปที่ <span class="text-blue-300 font-bold">$90,000</span>, Put Wall แนวรับที่ <span class="text-amber-300 font-bold">$75,000</span></div>
-          <div>• <strong>P/C Ratio 0.46:</strong> ผู้เล่นสถาบันสะสม Call Options ในระยะสัปดาห์มากกว่า Put อย่างมีนัยสำคัญ บ่งชี้มุมมองเชิงบวกในระยะสั้น-กลาง</div>
+        {% if weekly_big %}
+        <div class="space-y-1.5 text-zinc-300 leading-relaxed">
+          <div class="flex justify-between gap-2">
+            <span class="text-zinc-400">Max Pain / Top OI</span>
+            <span class="font-mono tabular-nums">
+              <span class="text-amber-400 font-semibold">${{ "{:,.0f}".format(weekly_big.max_pain) }}</span>
+              <span class="text-zinc-500">/</span>
+              <span class="text-sky-400">${{ "{:,.0f}".format(weekly_big.top_oi_strike) }}</span>
+            </span>
+          </div>
+          <div class="flex justify-between gap-2">
+            <span class="text-zinc-400">Walls (P1 – C1)</span>
+            <span class="font-mono tabular-nums">
+              <span class="text-rose-400">${{ "{:,.0f}".format(weekly_big.put1_strike) }}</span>
+              <span class="text-zinc-500">–</span>
+              <span class="text-emerald-400">${{ "{:,.0f}".format(weekly_big.call1_strike) }}</span>
+            </span>
+          </div>
+          <div class="flex justify-between gap-2">
+            <span class="text-zinc-400">Open Interest / P:C</span>
+            <span class="font-mono tabular-nums text-zinc-200">{{ "{:,.0f}".format(weekly_big.total_oi) }} BTC • P/C {{ weekly_big.put_call_oi_ratio }}</span>
+          </div>
         </div>
-      </div>
-      <div class="mt-2.5 pt-2 border-t border-slate-800 text-[11px] text-blue-300 font-medium">
-        📈 แนวโน้มสัปดาห์: Bias ขึ้นทดสอบโซน $81,500 – $82,500
+        <div class="mt-2.5 pt-2 border-t border-white/[0.05] text-[11px] text-zinc-400 flex items-center justify-between">
+          <span>ห่าง Max Pain</span>
+          <span class="font-mono font-semibold text-sky-400 tabular-nums">{{ "{:+.2f}%".format(weekly_big.price_vs_max_pain_pct) }}</span>
+        </div>
+        {% else %}
+        <div class="text-zinc-500 py-3 text-center">ยังไม่มีข้อมูลสัญญา Weekly รอบถัดไป</div>
+        {% endif %}
       </div>
     </div>
 
-    <!-- Monthly Outlook -->
-    <div class="bg-[#0b1326]/80 p-3.5 rounded-xl border border-[#1d2d4f] flex flex-col justify-between">
+    <!-- Monthly / Quarterly Outlook (Dynamic from big_expiries) -->
+    <div class="term-subpanel p-3.5 flex flex-col justify-between">
       <div>
-        <div class="flex items-center justify-between mb-1.5">
-          <span class="font-bold text-purple-400 flex items-center gap-1">
-            <span>🗓️ ทิศทางรายเดือน & ไตรมาส (Monthly: 30 ต.ค. $10.9B)</span>
+        <div class="flex items-center justify-between pb-2 mb-2 border-b border-white/[0.05]">
+          <span class="font-semibold text-zinc-200 text-xs">
+            {% if monthly_big %}{{ monthly_big.kind|capitalize }} Expiry ({{ monthly_big.expiry_date }}){% else %}Monthly / Quarterly{% endif %}
           </span>
-          <span class="text-[10px] text-slate-400 font-mono">136,164 BTC</span>
+          <span class="text-[11px] text-zinc-400 font-mono tabular-nums">{% if monthly_big %}{{ "{:,.0f}".format(monthly_big.total_oi) }} BTC{% else %}-{% endif %}</span>
         </div>
-        <div class="space-y-1.5 text-slate-300">
-          <div>• <strong>สัญญาใหญ่สิ้นเดือน ต.ค.:</strong> มูลค่า OI สูงถึง <span class="text-white font-bold">$10,900M</span></div>
-          <div>• <strong>ระดับ Max Pain รายเดือน:</strong> กดลงมาที่ <span class="text-amber-400 font-bold">$78,000</span> ขณะที่ Mega Call Wall กองอยู่ที่ <span class="text-purple-300 font-bold">$95,000</span></div>
-          <div>• <strong>กลยุทธ์ของ Market Maker:</strong> ในวันศุกร์สิ้นเดือน ต.ค. ตลาดจะมีแรงกดจากดีลเลอร์พยายามดึงราคาลงไม่ให้แตะ $90k+ เพื่อลดภาระการจ่าย Call Options</div>
+        {% if monthly_big %}
+        <div class="space-y-1.5 text-zinc-300 leading-relaxed">
+          <div class="flex justify-between gap-2">
+            <span class="text-zinc-400">Notional Value</span>
+            <span class="font-mono font-semibold text-zinc-100 tabular-nums">${{ "{:,.0f}".format(monthly_big.total_oi_usd / 1000000) }}M</span>
+          </div>
+          <div class="flex justify-between gap-2">
+            <span class="text-zinc-400">Max Pain / Top OI</span>
+            <span class="font-mono tabular-nums">
+              <span class="text-amber-400 font-semibold">${{ "{:,.0f}".format(monthly_big.max_pain) }}</span>
+              <span class="text-zinc-500">/</span>
+              <span class="text-sky-400">${{ "{:,.0f}".format(monthly_big.top_oi_strike) }}</span>
+            </span>
+          </div>
+          <div class="flex justify-between gap-2">
+            <span class="text-zinc-400">Walls (P1 – C1)</span>
+            <span class="font-mono tabular-nums">
+              <span class="text-rose-400">${{ "{:,.0f}".format(monthly_big.put1_strike) }}</span>
+              <span class="text-zinc-500">–</span>
+              <span class="text-emerald-400">${{ "{:,.0f}".format(monthly_big.call1_strike) }}</span>
+            </span>
+          </div>
         </div>
-      </div>
-      <div class="mt-2.5 pt-2 border-t border-slate-800 text-[11px] text-purple-300 font-medium">
-        🛡️ โซนปะทะใหญ่สิ้นเดือน: $78,000 – $85,000
+        <div class="mt-2.5 pt-2 border-t border-white/[0.05] text-[11px] text-zinc-400 flex items-center justify-between">
+          <span>P/C OI Ratio</span>
+          <span class="font-mono font-semibold text-zinc-200 tabular-nums">{{ monthly_big.put_call_oi_ratio }}</span>
+        </div>
+        {% else %}
+        <div class="text-zinc-500 py-3 text-center">ยังไม่มีข้อมูลสัญญา Monthly</div>
+        {% endif %}
       </div>
     </div>
   </div>
-</div>
+</section>
 
 <!-- ====================================================================== -->
-<!-- 2. MAIN DASHBOARD CARD: HEADER STATS + COMPACT CONTROLS ATTACHED TO CHARTS -->
+<!-- 2. MAIN TERMINAL CARD: TICKER STRIP + COMPACT CONTROLS + DUAL CHARTS   -->
 <!-- ====================================================================== -->
-<div class="bg-[#0b1326] border border-[#1e2c4a] rounded-2xl p-4 sm:p-5 shadow-2xl text-slate-200 mb-6">
+<section class="term-panel p-4 mb-5">
 
-  <!-- Header Inline Metrics -->
-  <div class="flex flex-col xl:flex-row xl:items-center justify-between pb-3 border-b border-[#1e2c4a] gap-3">
-    <div class="flex items-center space-x-3">
-      <div class="w-8 h-8 rounded-lg bg-emerald-500/20 border border-emerald-500/40 flex items-center justify-center font-bold text-emerald-400 text-lg">
-        ₿
-      </div>
-      <div>
-        <h1 class="text-lg sm:text-xl font-bold text-white tracking-tight">BTC Options Pinning Dashboard</h1>
-        <div class="text-[11px] text-slate-400">Deribit Real Data • สีเขียว: Call / สีแดง: Put • Asia/Bangkok (UTC+7)</div>
-      </div>
+  <!-- Header & Metrics Ticker Strip -->
+  <div class="flex flex-col xl:flex-row xl:items-center justify-between pb-3 border-b border-white/[0.06] gap-3">
+    <div>
+      <h1 class="text-base font-semibold text-zinc-100 tracking-tight">Open Interest &amp; Gamma Exposure Profile</h1>
+      <p class="text-[11px] text-zinc-400 mt-0.5">Deribit Public Feed • Call (Green) / Put (Red) • UTC+7 Bangkok</p>
     </div>
 
-    <!-- Key Metrics Ribbon -->
-    <div class="flex flex-wrap items-center gap-x-4 gap-y-1.5 text-xs">
-      <div class="flex items-center space-x-1.5">
-        <span class="text-slate-400">Put</span>
-        <strong class="text-rose-400 font-bold" id="headPutOI">{{ "{:,.0f}".format(snap.total_put_oi) }}</strong>
+    <!-- High-Precision Tabular Ticker Strip -->
+    <div class="flex flex-wrap items-center gap-x-3 gap-y-1.5 text-[11px] font-mono tabular-nums">
+      <div class="flex items-center gap-1.5">
+        <span class="text-[10px] text-zinc-500 font-sans">PUT</span>
+        <strong class="text-rose-400 font-semibold" id="headPutOI">{{ "{:,.0f}".format(snap.total_put_oi) }}</strong>
       </div>
-      <div class="flex items-center space-x-1.5">
-        <span class="text-slate-400">Call</span>
-        <strong class="text-emerald-400 font-bold" id="headCallOI">{{ "{:,.0f}".format(snap.total_call_oi) }}</strong>
+      <div class="flex items-center gap-1.5">
+        <span class="text-[10px] text-zinc-500 font-sans">CALL</span>
+        <strong class="text-emerald-400 font-semibold" id="headCallOI">{{ "{:,.0f}".format(snap.total_call_oi) }}</strong>
       </div>
-      <div class="flex items-center space-x-1.5">
-        <span class="text-slate-400">P/C OI</span>
-        <strong class="text-white font-bold" id="headPC">{{ snap.put_call_oi_ratio }}</strong>
+      <div class="flex items-center gap-1.5">
+        <span class="text-[10px] text-zinc-500 font-sans">P/C OI</span>
+        <strong class="text-zinc-200 font-semibold" id="headPC">{{ snap.put_call_oi_ratio }}</strong>
       </div>
-      <div class="flex items-center space-x-1.5 border-l border-slate-700/60 pl-3">
-        <span class="text-slate-400">Vol 24h</span>
-        <strong class="text-cyan-400 font-bold" id="headTotalVol">{{ "{:,.0f}".format(snap.total_volume or 0) }}</strong>
-        <span class="text-[10px] text-slate-500">BTC</span>
+      <div class="flex items-center gap-1.5 border-l border-white/[0.08] pl-2.5">
+        <span class="text-[10px] text-zinc-500 font-sans">VOL 24H</span>
+        <strong class="text-sky-400 font-semibold" id="headTotalVol">{{ "{:,.0f}".format(snap.total_volume or 0) }}</strong>
       </div>
-      <div class="flex items-center space-x-1.5">
-        <span class="text-slate-400">P/C Vol</span>
-        <strong class="text-cyan-300 font-bold" id="headPCVol">{{ snap.put_call_volume_ratio or "-" }}</strong>
+      <div class="flex items-center gap-1.5">
+        <span class="text-[10px] text-zinc-500 font-sans">P/C VOL</span>
+        <strong class="text-sky-300 font-semibold" id="headPCVol">{{ snap.put_call_volume_ratio or "-" }}</strong>
       </div>
-      <div class="flex items-center space-x-1.5 border-l border-slate-700/60 pl-3">
-        <span class="text-slate-400">BTC Spot</span>
-        <strong class="text-white font-bold text-sm" id="headSpot">${{ "{:,.1f}".format(snap.index_price) }}</strong>
+      <div class="flex items-center gap-1.5 border-l border-white/[0.08] pl-2.5">
+        <span class="text-[10px] text-zinc-500 font-sans">SPOT</span>
+        <strong class="text-zinc-50 font-bold text-xs" id="headSpot">${{ "{:,.1f}".format(snap.index_price) }}</strong>
       </div>
-      <div class="flex items-center space-x-1.5">
-        <span class="text-slate-400">Max Pain</span>
-        <strong class="text-amber-400 font-bold" id="headMaxPain">${{ "{:,.0f}".format(snap.max_pain) }}</strong>
+      <div class="flex items-center gap-1.5">
+        <span class="text-[10px] text-zinc-500 font-sans">MAX PAIN</span>
+        <strong class="text-amber-400 font-semibold" id="headMaxPain">${{ "{:,.0f}".format(snap.max_pain) }}</strong>
       </div>
-      <div class="flex items-center space-x-1.5">
-        <span class="text-slate-400">DTE</span>
-        <strong class="text-slate-200 font-bold" id="headDTE">{{ "{:.2f}d".format(snap.hours_to_expiry / 24.0) }}</strong>
+      <div class="flex items-center gap-1.5">
+        <span class="text-[10px] text-zinc-500 font-sans">DTE</span>
+        <strong class="text-zinc-200 font-medium" id="headDTE">{{ "{:.2f}d".format(snap.hours_to_expiry / 24.0) }}</strong>
       </div>
-      <div class="flex items-center space-x-1.5">
-        <span class="text-slate-400">ATM IV</span>
-        <strong class="text-pink-400 font-bold" id="headIV">{{ snap.atm_iv or "-" }}%</strong>
+      <div class="flex items-center gap-1.5">
+        <span class="text-[10px] text-zinc-500 font-sans">ATM IV</span>
+        <strong class="text-pink-400 font-semibold" id="headIV">{{ snap.atm_iv or "-" }}%</strong>
       </div>
-      <div class="flex items-center space-x-1.5">
-        <span class="text-slate-400">Net GEX</span>
-        <strong class="font-bold {% if snap.net_gex_usd >= 0 %}text-emerald-400{% else %}text-rose-400{% endif %}" id="headGEX">
+      <div class="flex items-center gap-1.5">
+        <span class="text-[10px] text-zinc-500 font-sans">NET GEX</span>
+        <strong class="font-semibold {% if snap.net_gex_usd >= 0 %}text-emerald-400{% else %}text-rose-400{% endif %}" id="headGEX">
           ${{ "{:+,.1f}".format(snap.net_gex_usd / 1000000) }}M
         </strong>
       </div>
     </div>
   </div>
 
-  <!-- Integrated Compact Controls attached directly above the chart (Zero Scrolling) -->
-  <div class="mt-3 bg-[#0f1a33] border border-[#1e2c4a] rounded-xl p-2.5 sm:p-3">
+  <!-- Compact Toolbar Attached Directly Above Charts -->
+  <div class="mt-3 term-subpanel p-3">
     <div class="grid grid-cols-1 md:grid-cols-12 gap-3 items-center">
-      <!-- Asset & Metric Selector -->
-      <div class="md:col-span-2 flex flex-col justify-between">
+      <!-- Metric Mode -->
+      <div class="md:col-span-2 grid grid-cols-2 md:grid-cols-1 gap-2">
         <div>
-          <label class="block text-[10px] uppercase font-bold text-slate-400 mb-1">Asset</label>
-          <select class="w-full bg-[#16233b] border border-[#2a3c61] text-white text-xs rounded-lg px-2.5 py-1.5 focus:outline-none font-medium">
+          <label class="block text-[10px] uppercase tracking-wider font-medium text-zinc-500 mb-1">Asset</label>
+          <select class="term-input w-full text-xs px-2.5 py-1.5 font-medium">
             <option>BTC (Deribit)</option>
           </select>
         </div>
-        <div class="mt-2">
-          <label class="block text-[10px] uppercase font-bold text-cyan-400 mb-1">โหมดกราฟ (Metric)</label>
-          <select id="metricViewSelect" onchange="changeMetricView(this.value)" class="w-full bg-[#16233b] border border-cyan-500/50 text-cyan-300 text-xs rounded-lg px-2 py-1.5 focus:outline-none focus:border-cyan-400 font-bold cursor-pointer transition">
-            <option value="oi" selected>📊 Open Interest (OI)</option>
-            <option value="volume">📈 Volume 24h (Vol)</option>
+        <div>
+          <label class="block text-[10px] uppercase tracking-wider font-medium text-zinc-500 mb-1">Metric View</label>
+          <select id="metricViewSelect" onchange="changeMetricView(this.value)" class="term-input w-full text-xs px-2.5 py-1.5 font-medium text-sky-300 cursor-pointer">
+            <option value="oi" selected>Open Interest (OI)</option>
+            <option value="volume">Volume 24h (Vol)</option>
           </select>
         </div>
       </div>
 
-      <!-- Expiry Target & Groups -->
+      <!-- Expiry Target & Quick Group Segmented Buttons -->
       <div class="md:col-span-4">
         <div class="flex items-center justify-between mb-1">
-          <label class="text-[10px] uppercase font-bold text-slate-400">Expiry Target (Active)</label>
-          <div class="flex space-x-1 text-[10px]">
-            <button onclick="selectGrouping('group_today')" id="grpToday" class="px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 font-semibold transition">วันนี้/พรุ่งนี้</button>
-            <button onclick="selectGrouping('group_weekly')" id="grpWeekly" class="px-1.5 py-0.5 rounded bg-slate-800 text-slate-400 hover:text-white border border-transparent font-semibold transition">สัปดาห์นี้</button>
-            <button onclick="selectGrouping('group_monthly')" id="grpMonthly" class="px-1.5 py-0.5 rounded bg-slate-800 text-slate-400 hover:text-white border border-transparent font-semibold transition">เดือนนี้</button>
-            <button onclick="selectGrouping('all')" id="grpAll" class="px-1.5 py-0.5 rounded bg-slate-800 text-slate-400 hover:text-white border border-transparent font-semibold transition">ทั้งหมด</button>
+          <label class="text-[10px] uppercase tracking-wider font-medium text-zinc-500">Expiry Target</label>
+          <div class="flex items-center gap-1 text-[11px]">
+            <button onclick="selectGrouping('group_today')" id="grpToday" class="px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 font-medium transition-colors">วันนี้/พรุ่งนี้</button>
+            <button onclick="selectGrouping('group_weekly')" id="grpWeekly" class="px-2 py-0.5 rounded bg-white/[0.03] text-zinc-400 hover:text-zinc-200 border border-white/[0.06] font-medium transition-colors">สัปดาห์นี้</button>
+            <button onclick="selectGrouping('group_monthly')" id="grpMonthly" class="px-2 py-0.5 rounded bg-white/[0.03] text-zinc-400 hover:text-zinc-200 border border-white/[0.06] font-medium transition-colors">เดือนนี้</button>
+            <button onclick="selectGrouping('all')" id="grpAll" class="px-2 py-0.5 rounded bg-white/[0.03] text-zinc-400 hover:text-zinc-200 border border-white/[0.06] font-medium transition-colors">ทั้งหมด</button>
           </div>
         </div>
-        <select id="expiryPicker" onchange="onExpiryChange(this.value)" class="w-full bg-[#16233b] border border-[#2a3c61] text-white text-xs rounded-lg px-2.5 py-1.5 focus:outline-none focus:border-emerald-500 font-medium">
-          <optgroup label="⚡ รวบข้อมูลเป็นกลุ่ม (Aggregated Groups)">
-            <option value="group_today" selected>⚡ วันนี้/พรุ่งนี้ (รวบ 2 วัน)</option>
-            <option value="group_weekly">📅 สัปดาห์นี้ (รวบถึงศุกร์นี้)</option>
-            <option value="group_monthly">🗓️ เดือนนี้ (รวบทั้งเดือน)</option>
-            <option value="all">🌐 รวมทุก Expiry ในอนาคต (All Aggregated)</option>
+        <select id="expiryPicker" onchange="onExpiryChange(this.value)" class="term-input w-full text-xs px-2.5 py-1.5 font-medium">
+          <optgroup label="Aggregated Groups">
+            <option value="group_today" selected>วันนี้/พรุ่งนี้ (รวบ 2 วัน)</option>
+            <option value="group_weekly">สัปดาห์นี้ (ถึงศุกร์นี้)</option>
+            <option value="group_monthly">เดือนนี้ (รวบทั้งเดือน)</option>
+            <option value="all">รวมทุก Expiry ในอนาคต (All)</option>
           </optgroup>
           {% if active_expiries %}
-          <optgroup label="🎯 สัญญารายวัน/เดี่ยว (Single Expiries)">
+          <optgroup label="Single Expiries">
             {% for e in active_expiries %}
             <option value="{{ e.expiry_date }}" {% if snap and snap.expiry_date == e.expiry_date %}selected{% endif %}>
               {{ e.expiry_date }} ({% if e.expiry_type == 'monthly' %}สิ้นเดือน{% elif e.expiry_type == 'weekly' %}ศุกร์{% elif e.expiry_type == 'quarterly' %}ไตรมาส{% else %}รายวัน{% endif %}) • OI: {{ "{:,.0f}".format(e.latest_total_oi or 0) }} BTC
@@ -250,107 +308,107 @@
             {% endfor %}
           </optgroup>
           {% elif snap %}
-          <optgroup label="🎯 สัญญารายวัน/เดี่ยว (Single Expiries)">
+          <optgroup label="Single Expiries">
             <option value="{{ snap.expiry_date }}">{{ snap.expiry_date }} ({{ snap.expiry_type or 'เป้าหมายหลัก' }})</option>
           </optgroup>
           {% endif %}
-          <option value="__archive__">🗄️ ดูประวัติ Expiry ที่หมดอายุแล้วทั้งหมด (Archive) →</option>
+          <option value="__archive__">ดูประวัติ Expiry ที่หมดอายุแล้ว (Archive) -&gt;</option>
         </select>
-        <div class="flex items-center justify-between mt-1 text-[10px]">
-          <span class="text-slate-400">เฉพาะสัญญาที่ยังไม่หมดอายุ</span>
-          <a href="/results" class="text-amber-400 hover:text-amber-300 font-semibold flex items-center gap-0.5 transition">
-            <span>🗄️ ดู Expiry ย้อนหลังที่หมดอายุแล้ว (Archive)</span>
-            <span>→</span>
+        <div class="flex items-center justify-between mt-1.5 text-[11px]">
+          <span class="text-zinc-500">Active unexpired contracts only</span>
+          <a href="/results" class="text-amber-400/90 hover:text-amber-300 font-medium inline-flex items-center gap-1 transition-colors">
+            <span>คลังประวัติ Archive</span>
+            <svg class="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
           </a>
         </div>
       </div>
 
-      <!-- Time Slider & Player (oi.iyortz style) -->
+      <!-- Timeline Scrubber & Player -->
       <div class="md:col-span-6 flex flex-col justify-center">
-        <div class="flex items-center justify-between mb-1">
-          <div class="flex items-center space-x-1.5">
-            <span class="text-[10px] uppercase font-bold text-slate-400">Timeline Player</span>
-            <button onclick="stepPrev()" title="ย้อนหลัง 1 รอบ" class="text-xs text-slate-300 hover:text-white px-1">⏮️</button>
-            <button onclick="togglePlay()" id="playBtn" class="text-xs text-amber-400 hover:text-amber-300 font-bold px-1.5 flex items-center gap-0.5">
-              <span id="playIcon">▶️</span> <span id="playText" class="text-[10px]">เล่น</span>
+        <div class="flex items-center justify-between mb-2">
+          <div class="flex items-center gap-1.5">
+            <span class="text-[10px] uppercase tracking-wider font-medium text-zinc-500 mr-1">Timeline</span>
+            <button onclick="stepPrev()" title="ย้อนหลัง 1 รอบ" class="term-btn p-1 text-zinc-300 hover:text-white">
+              <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="19 20 9 12 19 4 19 20"/><line x1="5" y1="19" x2="5" y2="5"/></svg>
             </button>
-            <button onclick="stepNext()" title="ถัดไป 1 รอบ" class="text-xs text-slate-300 hover:text-white px-1">⏭️</button>
-            <select id="speedSelect" onchange="changeSpeed(this.value)" class="bg-[#16233b] border border-[#2a3c61] text-slate-300 text-[10px] rounded px-1.5 py-0.5">
+            <button onclick="togglePlay()" id="playBtn" class="term-btn px-2 py-1 text-amber-400 hover:text-amber-300 font-medium inline-flex items-center gap-1 text-[11px]">
+              <span id="playIcon" class="inline-flex items-center">
+                <svg class="w-3 h-3" viewBox="0 0 24 24" fill="currentColor"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+              </span>
+              <span id="playText">เล่น</span>
+            </button>
+            <button onclick="stepNext()" title="ถัดไป 1 รอบ" class="term-btn p-1 text-zinc-300 hover:text-white">
+              <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="5 4 15 12 5 20 5 4"/><line x1="19" y1="5" x2="19" y2="19"/></svg>
+            </button>
+            <select id="speedSelect" onchange="changeSpeed(this.value)" class="term-input text-[11px] font-mono px-1.5 py-0.5 text-zinc-300">
               <option value="1500">1x</option>
               <option value="800">2x</option>
               <option value="400">4x</option>
             </select>
           </div>
-          <div class="text-[11px] font-mono text-emerald-400 font-semibold" id="timeBadge">
-            {{ snap.snapshot_time_bkk }} น. (GMT+7 Bangkok) • รอบ {{ snap.label }}
+          <div class="text-[11px] font-mono tabular-nums text-emerald-400" id="timeBadge">
+            {{ snap.snapshot_time_bkk }} BKK • {{ snap.label }}
           </div>
         </div>
-        <input type="range" id="timelineSlider" min="0" max="0" value="0" step="1" oninput="onSliderChange(this.value)"
-          class="w-full cursor-pointer">
+        <input type="range" id="timelineSlider" min="0" max="0" value="0" step="1" oninput="onSliderChange(this.value)" class="w-full cursor-pointer">
       </div>
     </div>
   </div>
 
-  <!-- Ranges & Legend Bar -->
-  <div class="mt-2.5 px-3 py-1.5 bg-[#0f1a33]/80 border border-[#1e2c4a] rounded-lg flex flex-wrap items-center justify-between text-xs text-slate-300 gap-2">
-    <div class="flex items-center space-x-2 text-[11px]">
-      <span class="text-slate-400 font-semibold">Ranges:</span>
-      <span class="px-2 py-0.5 rounded bg-emerald-900/40 text-emerald-300 font-mono border border-emerald-800/50" id="badgeC1">
+  <!-- Ranges & Legend Strip -->
+  <div class="mt-2.5 px-3 py-2 term-inset flex flex-wrap items-center justify-between text-xs gap-2">
+    <div class="flex flex-wrap items-center gap-2 text-[11px] font-mono tabular-nums">
+      <span class="text-zinc-500 font-sans font-medium">Levels</span>
+      <span class="px-2 py-0.5 rounded bg-emerald-500/10 text-emerald-300 border border-emerald-500/20" id="badgeC1">
         C1: ${{ "{:,.0f}".format(snap.call1_strike) }}
       </span>
-      <span class="px-2 py-0.5 rounded bg-rose-900/40 text-rose-300 font-mono border border-rose-800/50" id="badgeP1">
+      <span class="px-2 py-0.5 rounded bg-rose-500/10 text-rose-300 border border-rose-500/20" id="badgeP1">
         P1: ${{ "{:,.0f}".format(snap.put1_strike) }}
       </span>
-      <span class="px-2 py-0.5 rounded bg-slate-800 text-slate-300 font-mono" id="badgeRangeWidth">
-        กรอบ P1–C1: {{ "{:.2f}%".format((snap.call1_strike - snap.put1_strike) / snap.put1_strike * 100) }}
+      <span class="px-2 py-0.5 rounded bg-white/[0.04] text-zinc-300 border border-white/[0.07]" id="badgeRangeWidth">
+        กรอบ P1–C1: {{ "{:.2f}%".format((snap.call1_strike - snap.put1_strike) / snap.put1_strike * 100) if snap.put1_strike else "-" }}
       </span>
-      <span class="px-2 py-0.5 rounded bg-purple-900/40 text-purple-300 font-mono border border-purple-800/50" id="badgeFlip">
+      <span class="px-2 py-0.5 rounded bg-white/[0.04] text-zinc-300 border border-white/[0.07]" id="badgeFlip">
         Flip: ${{ "{:,.0f}".format(snap.gamma_flip) if snap.gamma_flip else "N/A" }}
       </span>
     </div>
 
-    <!-- Legend (Call = Green / Put = Red) -->
-    <div class="flex items-center space-x-4 text-xs font-semibold">
-      <div class="flex items-center space-x-1.5">
-        <span class="w-3 h-3 rounded bg-[#10b981] inline-block"></span>
-        <span class="text-emerald-400" id="legendCallLabel">Call OI</span>
+    <div class="flex flex-wrap items-center gap-4 text-[11px] font-medium">
+      <div class="flex items-center gap-1.5">
+        <span class="w-2.5 h-2.5 rounded-sm bg-[#10b981] inline-block"></span>
+        <span class="text-zinc-300" id="legendCallLabel">Call OI</span>
       </div>
-      <div class="flex items-center space-x-1.5">
-        <span class="w-3 h-3 rounded bg-[#f43f5e] inline-block"></span>
-        <span class="text-rose-400" id="legendPutLabel">Put OI</span>
+      <div class="flex items-center gap-1.5">
+        <span class="w-2.5 h-2.5 rounded-sm bg-[#f43f5e] inline-block"></span>
+        <span class="text-zinc-300" id="legendPutLabel">Put OI</span>
       </div>
-      <div class="flex items-center space-x-1.5">
+      <div class="flex items-center gap-1.5">
         <span class="w-3 h-0.5 border-t-2 border-dashed border-pink-400 inline-block"></span>
-        <span class="w-1.5 h-1.5 rounded-full bg-pink-400 inline-block -ml-1"></span>
-        <span class="text-pink-400">IV (Smile)</span>
+        <span class="text-zinc-300">IV Smile (%)</span>
       </div>
-      <div class="flex items-center space-x-1.5">
-        <span class="w-3 h-1 bg-[#38bdf8] inline-block"></span>
-        <span class="text-sky-400">Net GEX</span>
+      <div class="flex items-center gap-1.5">
+        <span class="w-3 h-0.5 bg-[#38bdf8] inline-block"></span>
+        <span class="text-zinc-300">Net GEX</span>
       </div>
     </div>
   </div>
 
-  <!-- ====================================================================== -->
-  <!-- 3. DUAL CONTINUOUS CHARTS: TOP OI + BOTTOM GEX VERTICALLY ALIGNED -->
-  <!-- ====================================================================== -->
+  <!-- Dual Aligned Charts: OI + GEX -->
   <div id="dualChartsWrapper" class="mt-3 space-y-4 transition-opacity duration-150">
-    <!-- Panel 1: Top Open Interest & IV Chart (Call Green / Put Red) -->
     <div>
-      <div class="text-xs font-bold text-slate-300 mb-1 flex justify-between">
-        <span id="chartMainTitle">กราฟ Open Interest ตาม Strike (BTC) • เส้นประชมพู: IV Smile (%)</span>
-        <span class="text-slate-400" id="oiSubheader">Expiry: {{ snap.expiry_date }}</span>
+      <div class="text-xs font-medium text-zinc-300 mb-1.5 flex items-center justify-between">
+        <span id="chartMainTitle">Open Interest ตาม Strike (BTC) • เส้นประชมพู: IV Smile (%)</span>
+        <span class="text-zinc-400 font-mono text-[11px]" id="oiSubheader">Expiry: {{ snap.expiry_date }}</span>
       </div>
       <div class="h-[360px] w-full">
         <canvas id="oiChart"></canvas>
       </div>
     </div>
 
-    <!-- Panel 2: Bottom GEX Chart (Directly Underneath OI Chart, vertically aligned!) -->
-    <div class="pt-3 border-t border-[#1e2c4a]">
-      <div class="text-xs font-bold text-slate-300 mb-1 flex justify-between">
-        <span>กราฟ Dealer Gamma Exposure (GEX) ตาม Strike (USD ต่อการขยับของ Spot 1%)</span>
-        <span class="text-slate-400">เขียว: Call GEX (+) | แดง: Put GEX (-) | เส้นฟ้า: Net GEX</span>
+    <div class="pt-3 border-t border-white/[0.06]">
+      <div class="text-xs font-medium text-zinc-300 mb-1.5 flex items-center justify-between">
+        <span>Dealer Gamma Exposure (GEX) ตาม Strike (USD / 1% Spot Move)</span>
+        <span class="text-zinc-400 text-[11px] font-mono">Call GEX (+) • Put GEX (-) • Net GEX</span>
       </div>
       <div class="h-[220px] w-full">
         <canvas id="gexChart"></canvas>
@@ -358,222 +416,219 @@
     </div>
   </div>
 
-</div>
+</section>
 
 <!-- ====================================================================== -->
-<!-- 4. SECTION: การเปลี่ยนแปลง OI (OI CHANGE COMPARISON) -->
+<!-- 3. OI CHANGE COMPARISON SECTION                                        -->
 <!-- ====================================================================== -->
-<div class="bg-darkcard border border-darkborder rounded-2xl p-4 sm:p-5 shadow mb-6">
-  <div class="flex items-center justify-between pb-3 border-b border-darkborder mb-3">
-    <div class="flex items-center space-x-2">
-      <span class="text-lg">📈</span>
-      <h3 class="text-base font-bold text-white">การเปลี่ยนแปลง OI และการขยับของ Wall (OI Change Comparison)</h3>
+<section class="term-panel p-4 mb-5">
+  <div class="flex flex-col sm:flex-row sm:items-center justify-between pb-3 border-b border-white/[0.06] mb-3 gap-2">
+    <div class="flex items-center gap-2">
+      <svg class="w-4 h-4 text-zinc-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><polyline points="22 7 13.5 15.5 8.5 10.5 2 17"/><polyline points="16 7 22 7 22 13"/></svg>
+      <h3 class="text-sm font-semibold text-zinc-100">การเปลี่ยนแปลง OI และการขยับของ Wall</h3>
     </div>
-    <span class="text-xs text-slate-400">เปรียบเทียบระหว่างรอบ 06:00 vs 21:00 vs 15:30 ใน Expiry เดียวกัน</span>
+    <span class="text-[11px] text-zinc-400 font-mono">06:00 vs 21:00 vs 15:30 • Same Expiry</span>
   </div>
 
   {% set latest = snap %}
-  <div class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-6 gap-3 text-xs mb-4">
-    <div class="bg-slate-800/60 p-3 rounded-lg border border-darkborder/50">
-      <div class="text-slate-400">Total OI Change</div>
-      <div class="text-base font-bold {% if (latest.total_oi_chg or 0) > 0 %}text-emerald-400{% elif (latest.total_oi_chg or 0) < 0 %}text-rose-400{% else %}text-white{% endif %} mt-1">
+  <div class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-6 gap-2.5 text-xs mb-4">
+    <div class="term-subpanel p-3">
+      <div class="text-[11px] text-zinc-400">Total OI Change</div>
+      <div class="text-base font-mono font-semibold tabular-nums {% if (latest.total_oi_chg or 0) > 0 %}text-emerald-400{% elif (latest.total_oi_chg or 0) < 0 %}text-rose-400{% else %}text-zinc-100{% endif %} mt-1">
         {{ "{:+,.1f}".format(latest.total_oi_chg) if latest.total_oi_chg is not none else "-" }} BTC
       </div>
-      <div class="text-[10px] text-slate-400">Call: {{ "{:+,.1f}".format(latest.call_oi_chg) if latest.call_oi_chg is not none else "-" }} | Put: {{ "{:+,.1f}".format(latest.put_oi_chg) if latest.put_oi_chg is not none else "-" }}</div>
+      <div class="text-[10px] font-mono text-zinc-500 mt-0.5 tabular-nums">C: {{ "{:+,.1f}".format(latest.call_oi_chg) if latest.call_oi_chg is not none else "-" }} | P: {{ "{:+,.1f}".format(latest.put_oi_chg) if latest.put_oi_chg is not none else "-" }}</div>
     </div>
 
-    <div class="bg-slate-800/60 p-3 rounded-lg border border-darkborder/50">
-      <div class="text-slate-400">การขยับของ Max Pain</div>
-      <div class="text-base font-bold text-amber-400 mt-1">${{ "{:,.0f}".format(latest.max_pain) }}</div>
-      <div class="text-[10px] text-slate-400">
+    <div class="term-subpanel p-3">
+      <div class="text-[11px] text-zinc-400">Max Pain</div>
+      <div class="text-base font-mono font-semibold text-amber-400 tabular-nums mt-1">${{ "{:,.0f}".format(latest.max_pain) }}</div>
+      <div class="text-[10px] font-mono text-zinc-500 mt-0.5 tabular-nums">
         {% if latest.max_pain_moved %}
-          <span class="text-amber-400 font-semibold">ขยับจาก ${{ "{:,.0f}".format(latest.prev_max_pain) }}</span>
+          <span class="text-amber-400">จาก ${{ "{:,.0f}".format(latest.prev_max_pain) }}</span>
         {% else %}
-          คงที่ (ไม่ขยับ)
+          คงที่
         {% endif %}
       </div>
     </div>
 
-    <div class="bg-slate-800/60 p-3 rounded-lg border border-darkborder/50">
-      <div class="text-slate-400">Call #1 (C1 Wall)</div>
-      <div class="text-base font-bold text-emerald-400 mt-1">${{ "{:,.0f}".format(latest.call1_strike) }}</div>
-      <div class="text-[10px] text-slate-400">
+    <div class="term-subpanel p-3">
+      <div class="text-[11px] text-zinc-400">Call Wall #1</div>
+      <div class="text-base font-mono font-semibold text-emerald-400 tabular-nums mt-1">${{ "{:,.0f}".format(latest.call1_strike) }}</div>
+      <div class="text-[10px] font-mono text-zinc-500 mt-0.5 tabular-nums">
         {% if latest.call1_moved %}
-          <span class="text-amber-400 font-semibold">ขยับจาก ${{ "{:,.0f}".format(latest.prev_call1_strike) }}</span>
+          <span class="text-amber-400">จาก ${{ "{:,.0f}".format(latest.prev_call1_strike) }}</span>
         {% else %}
-          คงที่ (ไม่ขยับ)
+          คงที่
         {% endif %}
       </div>
     </div>
 
-    <div class="bg-slate-800/60 p-3 rounded-lg border border-darkborder/50">
-      <div class="text-slate-400">Put #1 (P1 Wall)</div>
-      <div class="text-base font-bold text-rose-400 mt-1">${{ "{:,.0f}".format(latest.put1_strike) }}</div>
-      <div class="text-[10px] text-slate-400">
+    <div class="term-subpanel p-3">
+      <div class="text-[11px] text-zinc-400">Put Wall #1</div>
+      <div class="text-base font-mono font-semibold text-rose-400 tabular-nums mt-1">${{ "{:,.0f}".format(latest.put1_strike) }}</div>
+      <div class="text-[10px] font-mono text-zinc-500 mt-0.5 tabular-nums">
         {% if latest.put1_moved %}
-          <span class="text-amber-400 font-semibold">ขยับจาก ${{ "{:,.0f}".format(latest.prev_put1_strike) }}</span>
+          <span class="text-amber-400">จาก ${{ "{:,.0f}".format(latest.prev_put1_strike) }}</span>
         {% else %}
-          คงที่ (ไม่ขยับ)
+          คงที่
         {% endif %}
       </div>
     </div>
 
-    <div class="bg-slate-800/60 p-3 rounded-lg border border-darkborder/50">
-      <div class="text-slate-400">Strike ที่ OI เพิ่มสูงสุด 3 อันดับ</div>
-      <div class="text-[11px] text-emerald-400 font-semibold mt-1 truncate">
+    <div class="term-subpanel p-3">
+      <div class="text-[11px] text-zinc-400">Top 3 OI เพิ่ม</div>
+      <div class="text-[11px] font-mono text-emerald-400 font-medium mt-1.5 truncate tabular-nums">
         {{ latest.top3_oi_increase or "-" }}
       </div>
     </div>
 
-    <div class="bg-slate-800/60 p-3 rounded-lg border border-darkborder/50">
-      <div class="text-slate-400">Strike ที่ OI ลดสูงสุด 3 อันดับ</div>
-      <div class="text-[11px] text-rose-400 font-semibold mt-1 truncate">
+    <div class="term-subpanel p-3">
+      <div class="text-[11px] text-zinc-400">Top 3 OI ลด</div>
+      <div class="text-[11px] font-mono text-rose-400 font-medium mt-1.5 truncate tabular-nums">
         {{ latest.top3_oi_decrease or "-" }}
       </div>
     </div>
   </div>
 
-  <!-- Snapshots history table for current expiry -->
-  <div class="overflow-x-auto">
-    <table class="w-full text-xs text-left text-slate-300">
-      <thead class="text-slate-400 bg-slate-800/80 uppercase">
+  <div class="overflow-x-auto border border-white/[0.06] rounded-lg">
+    <table class="term-table w-full text-xs text-left text-zinc-300">
+      <thead>
         <tr>
           <th class="px-3 py-2">รอบ</th>
           <th class="px-3 py-2">เวลา (BKK)</th>
-          <th class="px-3 py-2">Spot ($)</th>
-          <th class="px-3 py-2">Max Pain ($)</th>
-          <th class="px-3 py-2">Top OI ($)</th>
-          <th class="px-3 py-2">Call #1 ($)</th>
-          <th class="px-3 py-2">Put #1 ($)</th>
-          <th class="px-3 py-2">OI รวม (BTC)</th>
-          <th class="px-3 py-2">OI เปลี่ยน (BTC)</th>
-          <th class="px-3 py-2">Net GEX ($)</th>
-          <th class="px-3 py-2">Gamma Flip ($)</th>
+          <th class="px-3 py-2 text-right">Spot ($)</th>
+          <th class="px-3 py-2 text-right">Max Pain ($)</th>
+          <th class="px-3 py-2 text-right">Top OI ($)</th>
+          <th class="px-3 py-2 text-right">Call #1 ($)</th>
+          <th class="px-3 py-2 text-right">Put #1 ($)</th>
+          <th class="px-3 py-2 text-right">OI รวม (BTC)</th>
+          <th class="px-3 py-2 text-right">OI เปลี่ยน</th>
+          <th class="px-3 py-2 text-right">Net GEX ($)</th>
+          <th class="px-3 py-2 text-right">Gamma Flip ($)</th>
         </tr>
       </thead>
-      <tbody class="divide-y divide-darkborder/50">
+      <tbody class="font-mono text-[11px]">
         {% for s in snaps_same_expiry %}
-        <tr class="hover:bg-slate-800/40">
-          <td class="px-3 py-2 font-bold text-white"><span class="px-1.5 py-0.5 rounded bg-slate-700">{{ s.label }}</span></td>
-          <td class="px-3 py-2 font-mono">{{ s.snapshot_time_bkk }}</td>
-          <td class="px-3 py-2 font-semibold text-white">${{ "{:,.2f}".format(s.index_price) }}</td>
-          <td class="px-3 py-2 text-amber-400 font-bold">${{ "{:,.0f}".format(s.max_pain) }}</td>
-          <td class="px-3 py-2 text-cyan-400">${{ "{:,.0f}".format(s.top_oi_strike) }}</td>
-          <td class="px-3 py-2 text-emerald-400">${{ "{:,.0f}".format(s.call1_strike) }}</td>
-          <td class="px-3 py-2 text-rose-400">${{ "{:,.0f}".format(s.put1_strike) }}</td>
-          <td class="px-3 py-2">{{ "{:,.1f}".format(s.total_oi) }}</td>
-          <td class="px-3 py-2 {% if (s.total_oi_chg or 0) > 0 %}text-emerald-400{% elif (s.total_oi_chg or 0) < 0 %}text-rose-400{% endif %}">
+        <tr>
+          <td class="px-3 py-2"><span class="px-1.5 py-0.5 rounded bg-white/[0.05] text-zinc-200 border border-white/[0.06]">{{ s.label }}</span></td>
+          <td class="px-3 py-2 text-zinc-400">{{ s.snapshot_time_bkk }}</td>
+          <td class="px-3 py-2 text-right font-semibold text-zinc-100">${{ "{:,.2f}".format(s.index_price) }}</td>
+          <td class="px-3 py-2 text-right text-amber-400 font-semibold">${{ "{:,.0f}".format(s.max_pain) }}</td>
+          <td class="px-3 py-2 text-right text-sky-400">${{ "{:,.0f}".format(s.top_oi_strike) }}</td>
+          <td class="px-3 py-2 text-right text-emerald-400">${{ "{:,.0f}".format(s.call1_strike) }}</td>
+          <td class="px-3 py-2 text-right text-rose-400">${{ "{:,.0f}".format(s.put1_strike) }}</td>
+          <td class="px-3 py-2 text-right text-zinc-200">{{ "{:,.1f}".format(s.total_oi) }}</td>
+          <td class="px-3 py-2 text-right {% if (s.total_oi_chg or 0) > 0 %}text-emerald-400{% elif (s.total_oi_chg or 0) < 0 %}text-rose-400{% else %}text-zinc-500{% endif %}">
             {{ "{:+,.1f}".format(s.total_oi_chg) if s.total_oi_chg is not none else "-" }}
           </td>
-          <td class="px-3 py-2">${{ "{:+,.0f}".format(s.net_gex_usd) if s.net_gex_usd is not none else "-" }}</td>
-          <td class="px-3 py-2">${{ "{:,.0f}".format(s.gamma_flip) if s.gamma_flip is not none else "-" }}</td>
+          <td class="px-3 py-2 text-right text-zinc-300">${{ "{:+,.0f}".format(s.net_gex_usd) if s.net_gex_usd is not none else "-" }}</td>
+          <td class="px-3 py-2 text-right text-zinc-400">${{ "{:,.0f}".format(s.gamma_flip) if s.gamma_flip is not none else "-" }}</td>
         </tr>
         {% endfor %}
       </tbody>
     </table>
   </div>
-</div>
+</section>
 
 <!-- ====================================================================== -->
-<!-- 5. SECTION: สถิติสะสม HIT-RATE (STATS & ACCURACY) -->
+<!-- 4. HISTORICAL HIT-RATE ACCURACY SECTION                                -->
 <!-- ====================================================================== -->
-<div class="bg-darkcard border border-darkborder rounded-2xl p-4 sm:p-5 shadow mb-6">
-  <div class="flex items-center justify-between pb-3 border-b border-darkborder mb-3">
-    <div class="flex items-center space-x-2">
-      <span class="text-lg">🎯</span>
-      <h3 class="text-base font-bold text-white">สถิติสะสม Hit-rate ของ Price Pinning (Historical Accuracy)</h3>
+<section class="term-panel p-4 mb-5">
+  <div class="flex items-center justify-between pb-3 border-b border-white/[0.06] mb-3">
+    <div class="flex items-center gap-2">
+      <svg class="w-4 h-4 text-zinc-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg>
+      <h3 class="text-sm font-semibold text-zinc-100">สถิติสะสม Hit-rate ของ Price Pinning</h3>
     </div>
-    <span class="text-xs text-slate-400">จำนวนตัวอย่างสะสม n = {{ overall_stats.n if overall_stats else 0 }} Expiries</span>
+    <span class="text-[11px] text-zinc-400 font-mono">n = {{ overall_stats.n if overall_stats else 0 }} Expiries</span>
   </div>
 
   {% if overall_stats %}
-  <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
-    <!-- Reference Points Hit Rates -->
-    <div>
-      <div class="text-xs font-bold uppercase text-slate-400 mb-2">ตาราง Hit-rate แยกตามจุดอ้างอิง</div>
-      <div class="overflow-x-auto">
-        <table class="w-full text-xs text-left text-slate-300">
-          <thead class="text-slate-400 bg-slate-800/80 uppercase">
-            <tr>
-              <th class="px-3 py-2">จุดอ้างอิง</th>
-              <th class="px-3 py-2">เข้าเป้า ±0.5%</th>
-              <th class="px-3 py-2">เข้าเป้า ±1.0%</th>
-              <th class="px-3 py-2">ระยะห่างเฉลี่ย</th>
-            </tr>
-          </thead>
-          <tbody class="divide-y divide-darkborder/50">
-            <tr class="hover:bg-slate-800/40">
-              <td class="px-3 py-2 font-bold text-amber-400">🎯 Max Pain Strike</td>
-              <td class="px-3 py-2 font-bold text-emerald-400">{{ overall_stats.max_pain.pct_05 }}%</td>
-              <td class="px-3 py-2 font-bold text-emerald-400">{{ overall_stats.max_pain.pct_1 }}%</td>
-              <td class="px-3 py-2">{{ overall_stats.max_pain.avg_dist }}%</td>
-            </tr>
-            <tr class="hover:bg-slate-800/40">
-              <td class="px-3 py-2 font-bold text-cyan-400">📊 Top OI Strike รวม</td>
-              <td class="px-3 py-2 font-bold text-emerald-400">{{ overall_stats.top_oi.pct_05 }}%</td>
-              <td class="px-3 py-2 font-bold text-emerald-400">{{ overall_stats.top_oi.pct_1 }}%</td>
-              <td class="px-3 py-2">{{ overall_stats.top_oi.avg_dist }}%</td>
-            </tr>
-            <tr class="hover:bg-slate-800/40">
-              <td class="px-3 py-2 font-bold text-emerald-400">🛡️ Call #1 (C1 Wall)</td>
-              <td class="px-3 py-2">{{ overall_stats.call1.pct_05 }}%</td>
-              <td class="px-3 py-2">{{ overall_stats.call1.pct_1 }}%</td>
-              <td class="px-3 py-2">{{ overall_stats.call1.avg_dist }}%</td>
-            </tr>
-            <tr class="hover:bg-slate-800/40">
-              <td class="px-3 py-2 font-bold text-rose-400">🛡️ Put #1 (P1 Wall)</td>
-              <td class="px-3 py-2">{{ overall_stats.put1.pct_05 }}%</td>
-              <td class="px-3 py-2">{{ overall_stats.put1.pct_1 }}%</td>
-              <td class="px-3 py-2">{{ overall_stats.put1.avg_dist }}%</td>
-            </tr>
-          </tbody>
-        </table>
-      </div>
+  <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+    <div class="border border-white/[0.06] rounded-lg overflow-hidden">
+      <table class="term-table w-full text-xs text-left text-zinc-300">
+        <thead>
+          <tr>
+            <th class="px-3 py-2">จุดอ้างอิง</th>
+            <th class="px-3 py-2 text-right">±0.5%</th>
+            <th class="px-3 py-2 text-right">±1.0%</th>
+            <th class="px-3 py-2 text-right">ห่างเฉลี่ย</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td class="px-3 py-2 font-medium text-amber-400">Max Pain Strike</td>
+            <td class="px-3 py-2 text-right font-mono font-semibold text-emerald-400">{{ overall_stats.max_pain.pct_05 }}%</td>
+            <td class="px-3 py-2 text-right font-mono font-semibold text-emerald-400">{{ overall_stats.max_pain.pct_1 }}%</td>
+            <td class="px-3 py-2 text-right font-mono text-zinc-300">{{ overall_stats.max_pain.avg_dist }}%</td>
+          </tr>
+          <tr>
+            <td class="px-3 py-2 font-medium text-sky-400">Top OI Strike</td>
+            <td class="px-3 py-2 text-right font-mono font-semibold text-emerald-400">{{ overall_stats.top_oi.pct_05 }}%</td>
+            <td class="px-3 py-2 text-right font-mono font-semibold text-emerald-400">{{ overall_stats.top_oi.pct_1 }}%</td>
+            <td class="px-3 py-2 text-right font-mono text-zinc-300">{{ overall_stats.top_oi.avg_dist }}%</td>
+          </tr>
+          <tr>
+            <td class="px-3 py-2 font-medium text-emerald-400">Call #1 (C1 Wall)</td>
+            <td class="px-3 py-2 text-right font-mono text-zinc-200">{{ overall_stats.call1.pct_05 }}%</td>
+            <td class="px-3 py-2 text-right font-mono text-zinc-200">{{ overall_stats.call1.pct_1 }}%</td>
+            <td class="px-3 py-2 text-right font-mono text-zinc-300">{{ overall_stats.call1.avg_dist }}%</td>
+          </tr>
+          <tr>
+            <td class="px-3 py-2 font-medium text-rose-400">Put #1 (P1 Wall)</td>
+            <td class="px-3 py-2 text-right font-mono text-zinc-200">{{ overall_stats.put1.pct_05 }}%</td>
+            <td class="px-3 py-2 text-right font-mono text-zinc-200">{{ overall_stats.put1.pct_1 }}%</td>
+            <td class="px-3 py-2 text-right font-mono text-zinc-300">{{ overall_stats.put1.avg_dist }}%</td>
+          </tr>
+        </tbody>
+      </table>
     </div>
 
-    <!-- P1-C1 Range & Event Comparison -->
     <div>
       <div class="flex items-center justify-between mb-2">
-        <div class="text-xs font-bold uppercase text-slate-400">สถิติการ Settle ในกรอบ & ความกว้างเฉลี่ย</div>
-        <a href="/stats" class="text-[10px] text-blue-400 hover:text-blue-300 font-semibold">ดูเจาะลึก 7D & C2/P2 ➔</a>
+        <span class="text-[11px] uppercase tracking-wider font-medium text-zinc-400">Settle ภายในกรอบ &amp; ความกว้างเฉลี่ย</span>
+        <a href="/stats" class="text-[11px] text-sky-400 hover:text-sky-300 font-medium inline-flex items-center gap-1 transition-colors">
+          <span>เจาะลึก 7D &amp; C2/P2</span>
+          <svg class="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+        </a>
       </div>
-      <div class="grid grid-cols-2 gap-2 text-center text-xs mb-3">
-        <div class="bg-slate-800/60 p-2.5 rounded-lg border border-darkborder/50">
-          <div class="text-[10px] text-teal-300 font-bold uppercase">📌 กรอบรายวัน (Daily)</div>
-          <div class="text-xl font-bold text-emerald-400 mt-1">{{ overall_stats.range.in_range_pct }}%</div>
-          <div class="text-[10px] text-cyan-300 font-semibold mt-0.5">กว้างเฉลี่ย: {{ overall_stats.range.avg_width }}%</div>
+      <div class="grid grid-cols-2 gap-2.5 text-xs mb-3">
+        <div class="term-subpanel p-3">
+          <div class="text-[10px] text-zinc-400 uppercase tracking-wider">Daily Frame (P1–C1)</div>
+          <div class="text-xl font-mono font-semibold text-emerald-400 tabular-nums mt-1">{{ overall_stats.range.in_range_pct }}%</div>
+          <div class="text-[11px] font-mono text-zinc-400 mt-0.5 tabular-nums">Avg Width: {{ overall_stats.range.avg_width }}%</div>
         </div>
-        <div class="bg-slate-800/60 p-2.5 rounded-lg border border-darkborder/50">
-          <div class="text-[10px] text-blue-300 font-bold uppercase">🗓️ กรอบ 7 วัน (Weekly 7D)</div>
-          <div class="text-xl font-bold text-emerald-400 mt-1">{{ weekly_horizon.contained_7d_rate if weekly_horizon else "100.0" }}%</div>
-          <div class="text-[10px] text-indigo-300 font-semibold mt-0.5">กว้างเฉลี่ย: {{ weekly_horizon.avg_width_7d if weekly_horizon else "14.7" }}%</div>
+        <div class="term-subpanel p-3">
+          <div class="text-[10px] text-zinc-400 uppercase tracking-wider">Weekly 7D (P1–C1)</div>
+          <div class="text-xl font-mono font-semibold text-emerald-400 tabular-nums mt-1">{{ weekly_horizon.contained_7d_rate if weekly_horizon else "-" }}%</div>
+          <div class="text-[11px] font-mono text-zinc-400 mt-0.5 tabular-nums">Avg Width: {{ weekly_horizon.avg_width_7d if weekly_horizon else "-" }}%</div>
         </div>
       </div>
-      <div class="overflow-x-auto">
-        <table class="w-full text-xs text-left text-slate-300">
-          <thead class="text-slate-400 bg-slate-800/80 uppercase">
+      <div class="border border-white/[0.06] rounded-lg overflow-hidden">
+        <table class="term-table w-full text-xs text-left text-zinc-300">
+          <thead>
             <tr>
-              <th class="px-2.5 py-1.5">เงื่อนไข Event</th>
-              <th class="px-2.5 py-1.5">MP ±0.5%</th>
-              <th class="px-2.5 py-1.5">MP ±1.0%</th>
-              <th class="px-2.5 py-1.5">ในกรอบ P1-C1</th>
-              <th class="px-2.5 py-1.5">n</th>
+              <th class="px-2.5 py-1.5">Event Filter</th>
+              <th class="px-2.5 py-1.5 text-right">MP ±0.5%</th>
+              <th class="px-2.5 py-1.5 text-right">MP ±1.0%</th>
+              <th class="px-2.5 py-1.5 text-right">P1–C1</th>
+              <th class="px-2.5 py-1.5 text-right">n</th>
             </tr>
           </thead>
-          <tbody class="divide-y divide-darkborder/50">
+          <tbody class="font-mono text-[11px]">
             <tr>
-              <td class="px-2.5 py-1.5 text-rose-300 font-semibold">⚠️ มี High Event</td>
-              <td class="px-2.5 py-1.5">{{ with_events_stats.max_pain.pct_05 if with_events_stats else "-" }}%</td>
-              <td class="px-2.5 py-1.5">{{ with_events_stats.max_pain.pct_1 if with_events_stats else "-" }}%</td>
-              <td class="px-2.5 py-1.5">{{ with_events_stats.range.in_range_pct if with_events_stats else "-" }}%</td>
-              <td class="px-2.5 py-1.5">{{ with_events_stats.n if with_events_stats else 0 }}</td>
+              <td class="px-2.5 py-1.5 font-sans text-rose-300 font-medium">มี High Event</td>
+              <td class="px-2.5 py-1.5 text-right">{{ with_events_stats.max_pain.pct_05 if with_events_stats else "-" }}%</td>
+              <td class="px-2.5 py-1.5 text-right">{{ with_events_stats.max_pain.pct_1 if with_events_stats else "-" }}%</td>
+              <td class="px-2.5 py-1.5 text-right">{{ with_events_stats.range.in_range_pct if with_events_stats else "-" }}%</td>
+              <td class="px-2.5 py-1.5 text-right text-zinc-400">{{ with_events_stats.n if with_events_stats else 0 }}</td>
             </tr>
             <tr>
-              <td class="px-2.5 py-1.5 text-emerald-300 font-semibold">🛡️ ไม่มี Event</td>
-              <td class="px-2.5 py-1.5">{{ no_events_stats.max_pain.pct_05 if no_events_stats else "-" }}%</td>
-              <td class="px-2.5 py-1.5">{{ no_events_stats.max_pain.pct_1 if no_events_stats else "-" }}%</td>
-              <td class="px-2.5 py-1.5">{{ no_events_stats.range.in_range_pct if no_events_stats else "-" }}%</td>
-              <td class="px-2.5 py-1.5">{{ no_events_stats.n if no_events_stats else 0 }}</td>
+              <td class="px-2.5 py-1.5 font-sans text-emerald-300 font-medium">ไม่มี Event</td>
+              <td class="px-2.5 py-1.5 text-right">{{ no_events_stats.max_pain.pct_05 if no_events_stats else "-" }}%</td>
+              <td class="px-2.5 py-1.5 text-right">{{ no_events_stats.max_pain.pct_1 if no_events_stats else "-" }}%</td>
+              <td class="px-2.5 py-1.5 text-right">{{ no_events_stats.range.in_range_pct if no_events_stats else "-" }}%</td>
+              <td class="px-2.5 py-1.5 text-right text-zinc-400">{{ no_events_stats.n if no_events_stats else 0 }}</td>
             </tr>
           </tbody>
         </table>
@@ -581,163 +636,131 @@
     </div>
   </div>
   {% endif %}
-</div>
+</section>
 
 <!-- ====================================================================== -->
-<!-- 6. SECTION: ผล SETTLE ย้อนหลัง (RESULTS HISTORY) -->
+<!-- 5. RECENT SETTLEMENT RESULTS                                           -->
 <!-- ====================================================================== -->
-<div class="bg-darkcard border border-darkborder rounded-2xl p-4 sm:p-5 shadow mb-6">
-  <div class="flex items-center justify-between pb-3 border-b border-darkborder mb-3">
-    <div class="flex items-center space-x-2">
-      <span class="text-lg">🏆</span>
-      <div>
-        <h3 class="text-base font-bold text-white">สรุปผล Settle ล่าสุด 5 วัน (Recent Settlements)</h3>
-        <span class="text-[11px] text-slate-400">แสดงผล 5 วันล่าสุด เพื่อให้หน้าเว็บโหลดเร็วและกระชับ</span>
-      </div>
+<section class="term-panel p-4 mb-5">
+  <div class="flex flex-col sm:flex-row sm:items-center justify-between pb-3 border-b border-white/[0.06] mb-3 gap-2">
+    <div>
+      <h3 class="text-sm font-semibold text-zinc-100">ผล Settle ล่าสุด 5 วัน (Recent Settlements)</h3>
+      <p class="text-[11px] text-zinc-400 mt-0.5">สะสมทั้งหมด {{ total_settled_count }} Expiries ในคลังประวัติ</p>
     </div>
-    <div class="flex items-center space-x-2">
-      <a href="/results" class="text-xs px-2.5 py-1 rounded bg-emerald-500/20 text-emerald-300 hover:bg-emerald-500/30 font-semibold border border-emerald-500/40 transition">
-        🗄️ ดูประวัติทั้งหมด (Archive)
+    <div class="flex items-center gap-2 text-xs">
+      <a href="/results" class="term-btn px-2.5 py-1 text-emerald-300 font-medium inline-flex items-center gap-1">
+        <span>คลังประวัติ Archive</span>
+        <svg class="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
       </a>
-      <a href="/export/results.csv" class="text-xs text-blue-400 hover:text-blue-300">📥 Export CSV</a>
+      <a href="/export/results.csv" class="term-btn px-2.5 py-1 text-zinc-300 font-medium inline-flex items-center gap-1">
+        <svg class="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+        <span>CSV</span>
+      </a>
     </div>
   </div>
 
-  <div class="overflow-x-auto max-h-96">
-    <table class="w-full text-xs text-left text-slate-300">
-      <thead class="text-slate-400 bg-slate-800/80 uppercase sticky top-0">
+  <div class="overflow-x-auto border border-white/[0.06] rounded-lg">
+    <table class="term-table w-full text-xs text-left text-zinc-300">
+      <thead>
         <tr>
           <th class="px-3 py-2">Expiry Date</th>
           <th class="px-3 py-2">ประเภท</th>
-          <th class="px-3 py-2">Settle Price ($)</th>
+          <th class="px-3 py-2 text-right">Settle Price</th>
           <th class="px-3 py-2">การไหล (Flow)</th>
           <th class="px-3 py-2">ความแม่นยำ Pin</th>
           <th class="px-3 py-2">สถานะ GEX</th>
-          <th class="px-3 py-2">Max Pain ($)</th>
-          <th class="px-3 py-2">Top OI ($)</th>
-          <th class="px-3 py-2">กรอบ P1–C1 ($)</th>
-          <th class="px-3 py-2">ข่าว & ทิศทาง</th>
-          <th class="px-3 py-2 text-right">วิเคราะห์</th>
+          <th class="px-3 py-2 text-right">Max Pain</th>
+          <th class="px-3 py-2 text-right">Top OI</th>
+          <th class="px-3 py-2 text-right">กรอบ P1–C1</th>
+          <th class="px-3 py-2">Sentiment</th>
+          <th class="px-3 py-2 text-right">เจาะลึก</th>
         </tr>
       </thead>
-      <tbody class="divide-y divide-darkborder/50">
+      <tbody class="font-mono text-[11px]">
         {% for r in results %}
-        <tr class="hover:bg-slate-800/40 transition">
-          <td class="px-3 py-2 font-bold text-white whitespace-nowrap">{{ r.expiry_date }}</td>
-          <td class="px-3 py-2">
-            <span class="px-1.5 py-0.5 rounded text-[10px] font-semibold {% if r.expiry_type == 'weekly' %}bg-blue-500/20 text-blue-400{% elif r.expiry_type == 'monthly' or r.expiry_type == 'quarterly' %}bg-purple-500/20 text-purple-400{% else %}bg-slate-700 text-slate-300{% endif %}">
+        <tr>
+          <td class="px-3 py-2 font-semibold text-zinc-100 whitespace-nowrap">{{ r.expiry_date }}</td>
+          <td class="px-3 py-2 font-sans">
+            <span class="px-1.5 py-0.5 rounded text-[10px] font-medium bg-white/[0.05] text-zinc-300 border border-white/[0.06]">
               {{ r.expiry_type or "daily" }}
             </span>
           </td>
-          <td class="px-3 py-2 font-bold text-white whitespace-nowrap">${{ "{:,.2f}".format(r.settlement_price) }}</td>
-          <td class="px-3 py-2 whitespace-nowrap">
+          <td class="px-3 py-2 text-right font-semibold text-zinc-100 whitespace-nowrap">${{ "{:,.2f}".format(r.settlement_price) }}</td>
+          <td class="px-3 py-2 font-sans whitespace-nowrap">
             {% if r.flow_info %}
-              <span class="px-1.5 py-0.5 rounded text-[10px] font-bold {{ r.flow_info.flow_badge_class }}">
-                {{ r.flow_info.flow_label }}
-              </span>
-            {% else %}
-              <span class="text-slate-500">-</span>
-            {% endif %}
+              <span class="px-1.5 py-0.5 rounded text-[10px] font-medium {{ r.flow_info.flow_badge_class }}">{{ r.flow_info.flow_label }}</span>
+            {% else %}-{% endif %}
           </td>
-          <td class="px-3 py-2 whitespace-nowrap">
+          <td class="px-3 py-2 font-sans whitespace-nowrap">
             {% if r.flow_info %}
-              <span class="px-1.5 py-0.5 rounded text-[10px] font-bold {{ r.flow_info.pin_badge_class }}">
-                {{ r.flow_info.pin_badge }}
-              </span>
-            {% else %}
-              <span class="text-slate-500">-</span>
-            {% endif %}
+              <span class="px-1.5 py-0.5 rounded text-[10px] font-medium {{ r.flow_info.pin_badge_class }}">{{ r.flow_info.pin_badge }}</span>
+            {% else %}-{% endif %}
           </td>
-          <td class="px-3 py-2 whitespace-nowrap">
+          <td class="px-3 py-2 font-sans whitespace-nowrap">
             {% if r.flow_info %}
-              <span class="px-1.5 py-0.5 rounded text-[10px] font-bold {{ r.flow_info.gex_class }}">
-                {{ r.flow_info.gex_label }}
-              </span>
-            {% else %}
-              <span class="text-slate-500">-</span>
-            {% endif %}
+              <span class="px-1.5 py-0.5 rounded text-[10px] font-medium {{ r.flow_info.gex_class }}">{{ r.flow_info.gex_label }}</span>
+            {% else %}-{% endif %}
           </td>
-          <td class="px-3 py-2 whitespace-nowrap">
+          <td class="px-3 py-2 text-right whitespace-nowrap">
             <span class="text-amber-400 font-semibold">{{ "${:,.0f}".format(r.max_pain) if r.max_pain else "-" }}</span>
-            <span class="text-[10px] ml-1 {% if r.dist_max_pain_pct is not none and r.dist_max_pain_pct|abs <= 1.0 %}text-emerald-400{% else %}text-slate-400{% endif %}">
+            <span class="text-[10px] ml-1 {% if r.dist_max_pain_pct is not none and r.dist_max_pain_pct|abs <= 1.0 %}text-emerald-400{% else %}text-zinc-500{% endif %}">
               ({{ "{:+.2f}%".format(r.dist_max_pain_pct) if r.dist_max_pain_pct is not none else "-" }})
             </span>
           </td>
-          <td class="px-3 py-2 text-cyan-400 whitespace-nowrap">{{ "${:,.0f}".format(r.top_oi_strike) if r.top_oi_strike else "-" }}</td>
-          <td class="px-3 py-2 text-slate-400 whitespace-nowrap">
-            {% if r.range_low and r.range_high %}
-              ${{ "{:,.0f}".format(r.range_low) }}–${{ "{:,.0f}".format(r.range_high) }}
-            {% else %}
-              -
-            {% endif %}
+          <td class="px-3 py-2 text-right text-sky-400 whitespace-nowrap">{{ "${:,.0f}".format(r.top_oi_strike) if r.top_oi_strike else "-" }}</td>
+          <td class="px-3 py-2 text-right text-zinc-400 whitespace-nowrap">
+            {% if r.range_low and r.range_high %}${{ "{:,.0f}".format(r.range_low) }}–${{ "{:,.0f}".format(r.range_high) }}{% else %}-{% endif %}
           </td>
-          <td class="px-3 py-2 whitespace-nowrap">
+          <td class="px-3 py-2 font-sans whitespace-nowrap">
             {% if r.news_info %}
-              <span class="px-1.5 py-0.5 rounded text-[10px] font-bold border {{ r.news_info.sentiment_class }}">
-                {{ r.news_info.sentiment_badge }}
-              </span>
-            {% else %}
-              <span class="text-slate-500">-</span>
-            {% endif %}
+              <span class="px-1.5 py-0.5 rounded text-[10px] font-medium border {{ r.news_info.sentiment_class }}">{{ r.news_info.sentiment_badge }}</span>
+            {% else %}-{% endif %}
           </td>
-          <td class="px-3 py-2 text-right whitespace-nowrap">
-            <a href="/results" class="inline-flex items-center gap-1 text-[11px] font-semibold text-emerald-400 hover:text-emerald-300 px-2 py-0.5 rounded bg-emerald-500/10 hover:bg-emerald-500/20 border border-emerald-500/30 transition">
-              <span>🔍 เจาะลึก</span>
-            </a>
+          <td class="px-3 py-2 text-right font-sans whitespace-nowrap">
+            <a href="/results" class="text-[11px] font-medium text-emerald-400 hover:text-emerald-300 transition-colors">เปิดดู →</a>
           </td>
         </tr>
         {% endfor %}
       </tbody>
     </table>
   </div>
-
-  <div class="mt-3 pt-3 border-t border-darkborder/50 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs">
-    <span class="text-slate-400">ประวัติสะสมทั้งหมด {{ total_settled_count }} Expiry ถูกจัดเก็บไว้ในหน้าคลังประวัติ</span>
-    <a href="/results" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-300 border border-emerald-500/40 font-semibold transition">
-      <span>🗄️ เปิดดูคลังประวัติ Expiry ที่หมดอายุแล้วทั้งหมด (Historical Archive)</span>
-      <span>→</span>
-    </a>
-  </div>
-</div>
+</section>
 
 <!-- ====================================================================== -->
-<!-- 7. SECTION: EXPIRY ขนาดใหญ่ & ข่าว/อีเวนต์ (BIG EXPIRIES & EVENTS) -->
+<!-- 6. BIG EXPIRIES & ECONOMIC EVENTS FEED                                 -->
 <!-- ====================================================================== -->
-<div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
-  <!-- Big Expiries Cards -->
-  <div class="bg-darkcard border border-darkborder rounded-2xl p-4 sm:p-5 shadow">
-    <div class="flex items-center justify-between pb-3 border-b border-darkborder mb-3">
-      <div class="flex items-center space-x-2">
-        <span class="text-lg">🗓️</span>
-        <h3 class="text-base font-bold text-white">Expiry ขนาดใหญ่ (Weekly / Monthly / Quarterly)</h3>
-      </div>
-      <a href="/export/big_expiries.csv" class="text-xs text-blue-400 hover:text-blue-300">📥 Export CSV</a>
+<div class="grid grid-cols-1 lg:grid-cols-2 gap-5 mb-4">
+  <!-- Big Expiries -->
+  <section class="term-panel p-4">
+    <div class="flex items-center justify-between pb-3 border-b border-white/[0.06] mb-3">
+      <h3 class="text-sm font-semibold text-zinc-100">Expiry ขนาดใหญ่ (Weekly / Monthly / Quarterly)</h3>
+      <a href="/export/big_expiries.csv" class="text-[11px] text-sky-400 hover:text-sky-300 font-medium">Export CSV</a>
     </div>
 
-    <div class="space-y-3">
+    <div class="space-y-2.5">
       {% for b in big_expiries %}
-      <div class="bg-slate-900/80 p-3 rounded-xl border border-darkborder/50 text-xs">
-        <div class="flex items-center justify-between mb-1.5">
-          <span class="font-bold uppercase px-2 py-0.5 rounded {% if b.kind == 'weekly' %}bg-blue-500/20 text-blue-400 border border-blue-500/30{% elif b.kind == 'monthly' %}bg-purple-500/20 text-purple-400 border border-purple-500/30{% else %}bg-amber-500/20 text-amber-400 border border-amber-500/30{% endif %}">
-            {{ b.kind }} Expiry: {{ b.expiry_date }}
+      <div class="term-subpanel p-3 text-xs">
+        <div class="flex items-center justify-between mb-2">
+          <span class="font-mono text-[11px] font-semibold uppercase px-2 py-0.5 rounded bg-white/[0.05] text-zinc-200 border border-white/[0.08]">
+            {{ b.kind }} • {{ b.expiry_date }}
           </span>
-          <span class="text-slate-400 font-mono">เหลือ {{ b.hours_to_expiry }} ชม.</span>
+          <span class="text-zinc-400 font-mono text-[11px] tabular-nums">{{ b.hours_to_expiry }}h left</span>
         </div>
-        <div class="grid grid-cols-3 gap-2 mt-2">
+        <div class="grid grid-cols-3 gap-2 font-mono tabular-nums">
           <div>
-            <div class="text-slate-400">Max Pain:</div>
-            <div class="font-bold text-amber-400">${{ "{:,.0f}".format(b.max_pain) }}</div>
+            <div class="text-[10px] text-zinc-500 font-sans">Max Pain</div>
+            <div class="font-semibold text-amber-400">${{ "{:,.0f}".format(b.max_pain) }}</div>
           </div>
           <div>
-            <div class="text-slate-400">Top OI:</div>
-            <div class="font-bold text-cyan-400">${{ "{:,.0f}".format(b.top_oi_strike) }}</div>
+            <div class="text-[10px] text-zinc-500 font-sans">Top OI</div>
+            <div class="font-semibold text-sky-400">${{ "{:,.0f}".format(b.top_oi_strike) }}</div>
           </div>
           <div>
-            <div class="text-slate-400">Total OI:</div>
-            <div class="font-bold text-white">{{ "{:,.0f}".format(b.total_oi) }} BTC</div>
+            <div class="text-[10px] text-zinc-500 font-sans">Total OI</div>
+            <div class="font-semibold text-zinc-100">{{ "{:,.0f}".format(b.total_oi) }} BTC</div>
           </div>
         </div>
-        <div class="mt-2 pt-2 border-t border-slate-800 text-slate-400 flex justify-between text-[11px]">
+        <div class="mt-2 pt-2 border-t border-white/[0.05] text-zinc-400 font-mono tabular-nums flex justify-between text-[11px]">
           <span>C1: ${{ "{:,.0f}".format(b.call1_strike) }}</span>
           <span>P1: ${{ "{:,.0f}".format(b.put1_strike) }}</span>
           <span>P/C: {{ b.put_call_oi_ratio }}</span>
@@ -745,40 +768,37 @@
       </div>
       {% endfor %}
     </div>
-  </div>
+  </section>
 
-  <!-- Events Calendar & Crypto Form -->
-  <div class="bg-darkcard border border-darkborder rounded-2xl p-4 sm:p-5 shadow">
-    <div class="flex items-center justify-between pb-3 border-b border-darkborder mb-3">
-      <div class="flex items-center space-x-2">
-        <span class="text-lg">📢</span>
-        <h3 class="text-base font-bold text-white">ปฏิทินเศรษฐกิจ (ForexFactory USD High/Med) & อีเวนต์คริปโต</h3>
-      </div>
-      <a href="/export/events.csv" class="text-xs text-blue-400 hover:text-blue-300">📥 Export CSV</a>
+  <!-- Economic Calendar & Events -->
+  <section class="term-panel p-4">
+    <div class="flex items-center justify-between pb-3 border-b border-white/[0.06] mb-3">
+      <h3 class="text-sm font-semibold text-zinc-100">ปฏิทินเศรษฐกิจ (ForexFactory) &amp; อีเวนต์คริปโต</h3>
+      <a href="/export/events.csv" class="text-[11px] text-sky-400 hover:text-sky-300 font-medium">Export CSV</a>
     </div>
 
-    <div class="overflow-y-auto max-h-80 space-y-2">
+    <div class="overflow-y-auto max-h-80 space-y-2 pr-1">
       {% for ev in events[:12] %}
-      <div class="bg-slate-900/80 p-2.5 rounded-lg border border-darkborder/50 text-xs">
+      <div class="term-subpanel p-2.5 text-xs">
         <div class="flex items-center justify-between mb-1">
-          <div class="flex items-center space-x-1.5">
-            <span class="px-1.5 py-0.2 rounded text-[10px] font-bold {% if ev.impact == 'High' %}bg-rose-500/30 text-rose-300 border border-rose-500/40{% elif ev.impact == 'Medium' %}bg-amber-500/30 text-amber-300 border border-amber-500/40{% else %}bg-slate-700 text-slate-300{% endif %}">
-              {{ ev.impact }}
+          <div class="flex items-center gap-2 font-mono">
+            <span class="px-1.5 py-0.5 rounded text-[10px] font-semibold {% if ev.impact == 'High' %}bg-rose-500/15 text-rose-300 border border-rose-500/25{% elif ev.impact == 'Medium' %}bg-amber-500/15 text-amber-300 border border-amber-500/25{% else %}bg-white/[0.05] text-zinc-400 border border-white/[0.07]{% endif %}">
+              {{ ev.impact|upper }}
             </span>
-            <span class="font-bold text-white">{{ ev.time_bkk }}</span>
-            <span class="text-slate-400 text-[11px]">({{ ev.date }})</span>
+            <span class="font-semibold text-zinc-100 text-[11px]">{{ ev.time_bkk }}</span>
+            <span class="text-zinc-500 text-[11px]">{{ ev.date }}</span>
           </div>
-          <span class="text-[10px] text-slate-400 uppercase">{{ ev.source }}</span>
+          <span class="text-[10px] font-mono text-zinc-500 uppercase">{{ ev.source }}</span>
         </div>
-        <div class="text-slate-200 truncate">{{ ev.event }}</div>
+        <div class="text-zinc-300 truncate">{{ ev.event }}</div>
       </div>
       {% endfor %}
     </div>
-  </div>
+  </section>
 </div>
 
 <!-- ====================================================================== -->
-<!-- JAVASCRIPT: TIMELINE ENGINE & LINKED CHART.JS -->
+<!-- JAVASCRIPT: TIMELINE ENGINE & LINKED CHART.JS                          -->
 <!-- ====================================================================== -->
 <script>
   let timelineData = [];
@@ -795,39 +815,31 @@
   const clientTimelineCache = {};
   let activeTickSet = new Set();
 
-  // Optimal strike tick label selector:
-  // 1. Shows EVERY single round thousand strike (strike % 1000 === 0), e.g. 66000, 67000, 68000, 69000, 70000, 71000, 72000, 73000...
-  // 2. Completely hides all .500 strikes (strike % 1000 !== 0), e.g. 71500, 72500, 73500, 74500...
-  // 3. For ultra-wide all-aggregated views (> 55 strikes), strides clean round steps to avoid overlap.
+  const SVG_PLAY = '<svg class="w-3 h-3" viewBox="0 0 24 24" fill="currentColor"><polygon points="5 3 19 12 5 21 5 3"/></svg>';
+  const SVG_PAUSE = '<svg class="w-3 h-3" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/></svg>';
+
   function computeOptimalTickSet(labels) {
     if (!labels || labels.length === 0) return new Set();
     const n = labels.length;
     const shown = new Set();
 
     if (n <= 55) {
-      // Normal daily/weekly/monthly views: display EVERY 1,000 price
       labels.forEach((val, idx) => {
         const strike = Number(val);
-        if (strike % 1000 === 0) {
-          shown.add(idx);
-        }
+        if (strike % 1000 === 0) shown.add(idx);
       });
       return shown;
     }
 
-    // Ultra-wide views (> 55 strikes, e.g. All-aggregated with 85+ strikes):
     const step = n > 75 ? 5000 : 2000;
     labels.forEach((val, idx) => {
       const strike = Number(val);
-      if (strike % 1000 !== 0) return; // Never show 500
-      if (strike % step === 0) {
-        shown.add(idx);
-      }
+      if (strike % 1000 !== 0) return;
+      if (strike % step === 0) shown.add(idx);
     });
     return shown;
   }
 
-  // Server-rendered initial snapshot for INSTANT zero-delay chart rendering
   {% if snap %}
   const serverInitialSnap = {
     snapshot_time_bkk: '{{ snap.snapshot_time_bkk }}',
@@ -873,16 +885,13 @@
     if (!picker) return;
     const curVal = currentTargetKey || picker.value || 'group_today';
 
-    let html = '';
-
-    // OptGroup 1: รวบกลุ่ม (Aggregated Groups)
-    html += '<optgroup label="⚡ รวบข้อมูลเป็นกลุ่ม (Aggregated Groups)">';
+    let html = '<optgroup label="Aggregated Groups">';
     const groupKeys = ['group_today', 'group_weekly', 'group_monthly', 'all'];
     const groupTitles = {
-      'group_today': '⚡ วันนี้/พรุ่งนี้ (รวบ 2 วัน)',
-      'group_weekly': '📅 สัปดาห์นี้ (รวบถึงศุกร์นี้)',
-      'group_monthly': '🗓️ เดือนนี้ (รวบทั้งเดือน)',
-      'all': '🌐 รวมทุก Expiry ในอนาคต (All Aggregated)'
+      'group_today': 'วันนี้/พรุ่งนี้ (รวบ 2 วัน)',
+      'group_weekly': 'สัปดาห์นี้ (ถึงศุกร์นี้)',
+      'group_monthly': 'เดือนนี้ (รวบทั้งเดือน)',
+      'all': 'รวมทุก Expiry ในอนาคต (All)'
     };
 
     groupKeys.forEach(k => {
@@ -900,14 +909,12 @@
     });
     html += '</optgroup>';
 
-    // OptGroup 2: สัญญารายตัว (Single Expiries - เฉพาะปัจจุบันและอนาคต)
     if (activeExpiriesList && activeExpiriesList.length > 0) {
       const nowBKK = new Date(new Date().toLocaleString("en-US", {timeZone: "Asia/Bangkok"}));
       const padZero = (n) => String(n).padStart(2, '0');
       const todayStr = `${nowBKK.getFullYear()}-${padZero(nowBKK.getMonth()+1)}-${padZero(nowBKK.getDate())}`;
       const currentHour = nowBKK.getHours();
 
-      // Only display active, unexpired expiries (today before 15:00 or future dates)
       const activeList = activeExpiriesList.filter(e => {
         if (!e.expiry_date) return false;
         if (e.expiry_date < todayStr) return false;
@@ -916,7 +923,7 @@
       });
 
       if (activeList.length > 0) {
-        html += '<optgroup label="🎯 สัญญารายวัน/เดี่ยว (Single Expiries)">';
+        html += '<optgroup label="Single Expiries">';
         activeList.forEach(e => {
           let tag = e.expiry_type || '';
           if (e.expiry_type === 'monthly') tag = 'สิ้นเดือน';
@@ -939,7 +946,7 @@
       }
     }
 
-    html += '<option value="__archive__">🗄️ ดูประวัติ Expiry ที่หมดอายุแล้วทั้งหมด (Archive) →</option>';
+    html += '<option value="__archive__">ดูประวัติ Expiry ที่หมดอายุแล้ว (Archive) -></option>';
     picker.innerHTML = html;
 
     if (curVal) picker.value = curVal;
@@ -959,12 +966,12 @@
     };
     ['grpToday', 'grpWeekly', 'grpMonthly', 'grpAll'].forEach(id => {
       const el = document.getElementById(id);
-      if (el) el.className = 'px-1.5 py-0.5 rounded bg-slate-800 text-slate-400 hover:text-white border border-transparent font-semibold transition';
+      if (el) el.className = 'px-2 py-0.5 rounded bg-white/[0.03] text-zinc-400 hover:text-zinc-200 border border-white/[0.06] font-medium transition-colors';
     });
     if (btnMap[val]) {
       const activeEl = document.getElementById(btnMap[val]);
       if (activeEl) {
-        activeEl.className = 'px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 font-semibold transition';
+        activeEl.className = 'px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 font-medium transition-colors';
       }
     }
   }
@@ -976,14 +983,14 @@
     const legPut = document.getElementById('legendPutLabel');
 
     if (currentMetricView === 'volume') {
-      if (titleEl) titleEl.innerHTML = 'กราฟ Volume 24h ตาม Strike (BTC) • เส้นประชมพู: IV Smile (%)';
+      if (titleEl) titleEl.textContent = 'Volume 24h ตาม Strike (BTC) • เส้นประชมพู: IV Smile (%)';
       if (legCall) legCall.textContent = 'Call Volume';
       if (legPut) legPut.textContent = 'Put Volume';
       if (chartOI && chartOI.options && chartOI.options.scales && chartOI.options.scales.y) {
         chartOI.options.scales.y.title.text = '24h Volume (BTC)';
       }
     } else {
-      if (titleEl) titleEl.innerHTML = 'กราฟ Open Interest ตาม Strike (BTC) • เส้นประชมพู: IV Smile (%)';
+      if (titleEl) titleEl.textContent = 'Open Interest ตาม Strike (BTC) • เส้นประชมพู: IV Smile (%)';
       if (legCall) legCall.textContent = 'Call OI';
       if (legPut) legPut.textContent = 'Put OI';
       if (chartOI && chartOI.options && chartOI.options.scales && chartOI.options.scales.y) {
@@ -995,8 +1002,8 @@
     renderFrame(currentIndex);
   }
 
-  Chart.defaults.color = '#8fa0bd';
-  Chart.defaults.borderColor = '#1e2c4a';
+  Chart.defaults.color = '#71717a';
+  Chart.defaults.borderColor = 'rgba(255, 255, 255, 0.05)';
 
   // Vertical Lines Plugin for Current Spot & Max Pain
   const verticalLinesPlugin = {
@@ -1018,13 +1025,9 @@
           const labels = chart.data.labels;
           if (!labels || labels.length === 0) return null;
 
-          // Exact match
           const exactIdx = labels.findIndex(l => Math.abs(Number(l) - Number(val)) < 0.001);
-          if (exactIdx !== -1) {
-            return xAxis.getPixelForValue(exactIdx);
-          }
+          if (exactIdx !== -1) return xAxis.getPixelForValue(exactIdx);
 
-          // Interpolation between strikes
           for (let i = 0; i < labels.length - 1; i++) {
             const k1 = Number(labels[i]);
             const k2 = Number(labels[i + 1]);
@@ -1043,41 +1046,39 @@
 
         ctx.save();
 
-        // Spot Line (Red dashed line + Header Badge)
         if (spot && spot > 0) {
           const spotX = getXForValue(spot);
           if (spotX !== null && !isNaN(spotX) && isFinite(spotX)) {
             ctx.beginPath();
             ctx.setLineDash([4, 4]);
-            ctx.strokeStyle = '#ef4444';
+            ctx.strokeStyle = '#f43f5e';
             ctx.lineWidth = 1.5;
             ctx.moveTo(spotX, yAxis.top);
             ctx.lineTo(spotX, yAxis.bottom);
             ctx.stroke();
 
-            ctx.fillStyle = '#ef4444';
-            ctx.font = 'bold 10px -apple-system, sans-serif';
+            ctx.fillStyle = '#fb7185';
+            ctx.font = '600 10px "JetBrains Mono", monospace';
             ctx.textAlign = 'center';
-            ctx.fillText(`Current ${Number(spot).toLocaleString(undefined, {minimumFractionDigits: 1, maximumFractionDigits: 1})}`, spotX, yAxis.top - 4);
+            ctx.fillText(`SPOT ${Number(spot).toLocaleString(undefined, {minimumFractionDigits: 1, maximumFractionDigits: 1})}`, spotX, yAxis.top - 5);
           }
         }
 
-        // Max Pain Line (Amber dashed line)
         if (maxPain && maxPain > 0) {
           const mpX = getXForValue(maxPain);
           if (mpX !== null && !isNaN(mpX) && isFinite(mpX)) {
             ctx.beginPath();
             ctx.setLineDash([3, 3]);
             ctx.strokeStyle = '#f59e0b';
-            ctx.lineWidth = 1.2;
+            ctx.lineWidth = 1.25;
             ctx.moveTo(mpX, yAxis.top);
             ctx.lineTo(mpX, yAxis.bottom);
             ctx.stroke();
 
-            ctx.fillStyle = '#f59e0b';
-            ctx.font = 'bold 10px -apple-system, sans-serif';
+            ctx.fillStyle = '#fbbf24';
+            ctx.font = '600 10px "JetBrains Mono", monospace';
             ctx.textAlign = 'center';
-            ctx.fillText(`Max Pain ${Number(maxPain).toLocaleString()}`, mpX, yAxis.top + 14);
+            ctx.fillText(`MAX PAIN ${Number(maxPain).toLocaleString()}`, mpX, yAxis.top + 14);
           }
         }
 
@@ -1088,9 +1089,19 @@
     }
   };
 
-  // Initialize Dual Charts: Panel 1 (OI) & Panel 2 (GEX directly below)
   function initCharts() {
-    // 1. OI Chart (Call = Green, Put = Red)
+    const tooltipStyle = {
+      backgroundColor: '#111216',
+      titleColor: '#f4f4f5',
+      bodyColor: '#d4d4d8',
+      borderColor: 'rgba(255, 255, 255, 0.14)',
+      borderWidth: 1,
+      padding: 10,
+      cornerRadius: 6,
+      titleFont: { family: "'JetBrains Mono', monospace", size: 11, weight: '600' },
+      bodyFont: { family: "'JetBrains Mono', monospace", size: 11 }
+    };
+
     const ctxOI = document.getElementById('oiChart').getContext('2d');
     chartOI = new Chart(ctxOI, {
       type: 'bar',
@@ -1101,10 +1112,10 @@
             type: 'bar',
             label: 'Call OI (BTC)',
             data: [],
-            backgroundColor: '#10b981', // GREEN for Call
+            backgroundColor: 'rgba(16, 185, 129, 0.85)',
             borderColor: '#059669',
             borderWidth: 0,
-            borderRadius: 3,
+            borderRadius: 2,
             yAxisID: 'y',
             order: 2
           },
@@ -1112,10 +1123,10 @@
             type: 'bar',
             label: 'Put OI (BTC)',
             data: [],
-            backgroundColor: '#f43f5e', // RED for Put
+            backgroundColor: 'rgba(244, 63, 94, 0.85)',
             borderColor: '#e11d48',
             borderWidth: 0,
-            borderRadius: 3,
+            borderRadius: 2,
             yAxisID: 'y',
             order: 3
           },
@@ -1123,13 +1134,13 @@
             type: 'line',
             label: 'IV (Smile %)',
             data: [],
-            borderColor: '#f472b6', // Pink dashed line
-            borderWidth: 2,
-            borderDash: [5, 4],
+            borderColor: '#f472b6',
+            borderWidth: 1.75,
+            borderDash: [4, 4],
             pointBackgroundColor: '#f472b6',
-            pointBorderColor: '#ffffff',
-            pointRadius: 3,
-            pointHoverRadius: 5,
+            pointBorderColor: '#111216',
+            pointRadius: 2.5,
+            pointHoverRadius: 4.5,
             fill: false,
             tension: 0.25,
             yAxisID: 'y1',
@@ -1140,17 +1151,15 @@
       options: {
         responsive: true,
         maintainAspectRatio: false,
-        animation: { duration: 250 },
+        layout: { padding: { top: 20 } },
+        animation: { duration: 200 },
         interaction: { mode: 'index', intersect: false },
         plugins: {
           legend: { display: false },
           tooltip: {
-            backgroundColor: '#0c162b',
-            titleColor: '#ffffff',
-            borderColor: '#2a3b5e',
-            borderWidth: 1,
+            ...tooltipStyle,
             callbacks: {
-              title: (items) => `Strike: $${Number(items[0].label).toLocaleString()}`,
+              title: (items) => `STRIKE $${Number(items[0].label).toLocaleString()}`,
               label: (item) => {
                 if (item.dataset.label.includes('IV')) return `IV: ${item.raw ? Number(item.raw).toFixed(1) + '%' : '-'}`;
                 const snap = timelineData[currentIndex];
@@ -1162,15 +1171,13 @@
                 if (item.datasetIndex === 0) {
                   if (currentMetricView === 'volume') {
                     return `Call Vol 24h: ${Number(callVol).toLocaleString(undefined, {minimumFractionDigits: 1, maximumFractionDigits: 1})} BTC (OI: ${Number(callOI).toLocaleString()} BTC)`;
-                  } else {
-                    return `Call OI: ${Number(callOI).toLocaleString()} BTC (Vol 24h: ${Number(callVol).toLocaleString(undefined, {minimumFractionDigits: 1, maximumFractionDigits: 1})} BTC)`;
                   }
+                  return `Call OI: ${Number(callOI).toLocaleString()} BTC (Vol: ${Number(callVol).toLocaleString(undefined, {minimumFractionDigits: 1, maximumFractionDigits: 1})})`;
                 } else if (item.datasetIndex === 1) {
                   if (currentMetricView === 'volume') {
                     return `Put Vol 24h: ${Number(putVol).toLocaleString(undefined, {minimumFractionDigits: 1, maximumFractionDigits: 1})} BTC (OI: ${Number(putOI).toLocaleString()} BTC)`;
-                  } else {
-                    return `Put OI: ${Number(putOI).toLocaleString()} BTC (Vol 24h: ${Number(putVol).toLocaleString(undefined, {minimumFractionDigits: 1, maximumFractionDigits: 1})} BTC)`;
                   }
+                  return `Put OI: ${Number(putOI).toLocaleString()} BTC (Vol: ${Number(putVol).toLocaleString(undefined, {minimumFractionDigits: 1, maximumFractionDigits: 1})})`;
                 }
                 return `${item.dataset.label}: ${Number(item.raw).toLocaleString()} BTC`;
               }
@@ -1183,8 +1190,8 @@
             ticks: {
               maxRotation: 0,
               autoSkip: false,
-              font: { size: 9.5, weight: 'bold' },
-              color: '#94a3b8',
+              font: { family: "'JetBrains Mono', monospace", size: 9.5, weight: '600' },
+              color: '#a1a1aa',
               callback: function(val, index) {
                 if (!activeTickSet || !activeTickSet.has(index)) return '';
                 const label = this.getLabelForValue ? this.getLabelForValue(val) : val;
@@ -1193,14 +1200,25 @@
               }
             }
           },
-          y: { position: 'left', grid: { color: 'rgba(30, 44, 74, 0.6)' }, title: { display: true, text: 'Open Interest (BTC)', font: { size: 10, weight: 'bold' } } },
-          y1: { position: 'right', grid: { display: false }, title: { display: true, text: 'IV (%)', font: { size: 10, weight: 'bold' }, color: '#f472b6' }, ticks: { color: '#f472b6' }, min: 10, max: 90 }
+          y: {
+            position: 'left',
+            grid: { color: 'rgba(255, 255, 255, 0.045)' },
+            title: { display: true, text: 'Open Interest (BTC)', font: { size: 10, weight: '600' }, color: '#71717a' },
+            ticks: { font: { family: "'JetBrains Mono', monospace", size: 10 }, color: '#71717a' }
+          },
+          y1: {
+            position: 'right',
+            grid: { display: false },
+            title: { display: true, text: 'IV (%)', font: { size: 10, weight: '600' }, color: '#f472b6' },
+            ticks: { font: { family: "'JetBrains Mono', monospace", size: 10 }, color: '#f472b6' },
+            min: 10,
+            max: 90
+          }
         }
       },
       plugins: [verticalLinesPlugin]
     });
 
-    // 2. GEX Chart (Immediately Below OI Chart, perfectly aligned on X-axis)
     const ctxGEX = document.getElementById('gexChart').getContext('2d');
     chartGEX = new Chart(ctxGEX, {
       type: 'bar',
@@ -1211,8 +1229,8 @@
             type: 'line',
             label: 'Net GEX ($/1%)',
             data: [],
-            borderColor: '#38bdf8', // Bright Sky Blue
-            borderWidth: 2,
+            borderColor: '#38bdf8',
+            borderWidth: 1.75,
             pointRadius: 2,
             pointHoverRadius: 4,
             fill: false,
@@ -1222,13 +1240,15 @@
           {
             label: 'Call GEX ($)',
             data: [],
-            backgroundColor: 'rgba(16, 185, 129, 0.6)', // Green Call GEX
+            backgroundColor: 'rgba(16, 185, 129, 0.55)',
+            borderRadius: 2,
             order: 2
           },
           {
             label: 'Put GEX ($)',
             data: [],
-            backgroundColor: 'rgba(244, 63, 94, 0.6)', // Red Put GEX
+            backgroundColor: 'rgba(244, 63, 94, 0.55)',
+            borderRadius: 2,
             order: 3
           }
         ]
@@ -1236,17 +1256,15 @@
       options: {
         responsive: true,
         maintainAspectRatio: false,
-        animation: { duration: 250 },
+        layout: { padding: { top: 20 } },
+        animation: { duration: 200 },
         interaction: { mode: 'index', intersect: false },
         plugins: {
           legend: { display: false },
           tooltip: {
-            backgroundColor: '#0c162b',
-            titleColor: '#ffffff',
-            borderColor: '#2a3b5e',
-            borderWidth: 1,
+            ...tooltipStyle,
             callbacks: {
-              title: (items) => `Strike: $${Number(items[0].label).toLocaleString()}`,
+              title: (items) => `STRIKE $${Number(items[0].label).toLocaleString()}`,
               label: (item) => `${item.dataset.label}: $${Number(item.raw).toLocaleString()}`
             }
           }
@@ -1257,8 +1275,8 @@
             ticks: {
               maxRotation: 0,
               autoSkip: false,
-              font: { size: 9.5, weight: 'bold' },
-              color: '#94a3b8',
+              font: { family: "'JetBrains Mono', monospace", size: 9.5, weight: '600' },
+              color: '#a1a1aa',
               callback: function(val, index) {
                 if (!activeTickSet || !activeTickSet.has(index)) return '';
                 const label = this.getLabelForValue ? this.getLabelForValue(val) : val;
@@ -1267,20 +1285,22 @@
               }
             }
           },
-          y: { grid: { color: 'rgba(30, 44, 74, 0.6)' }, title: { display: true, text: 'USD / 1% move', font: { size: 10 } } }
+          y: {
+            grid: { color: 'rgba(255, 255, 255, 0.045)' },
+            title: { display: true, text: 'USD / 1% move', font: { size: 10, weight: '600' }, color: '#71717a' },
+            ticks: { font: { family: "'JetBrains Mono', monospace", size: 10 }, color: '#71717a' }
+          }
         }
       }
     });
   }
 
-  // Load timeline data with Instant Client Cache & Sub-second Response
   async function loadTimeline(expiryDate = null) {
     const target = expiryDate || currentTargetKey || 'group_today';
     currentTargetKey = target;
 
     const wrapper = document.getElementById('dualChartsWrapper');
 
-    // 1. Instant cache hit (0ms display)
     if (clientTimelineCache[target]) {
       const data = clientTimelineCache[target];
       timelineData = data.snapshots || [];
@@ -1299,13 +1319,12 @@
     }
 
     if (wrapper) wrapper.style.opacity = '0.6';
-    const scopeParam = 'active';
     let url = `/api/timeline?scope=active&expiry_date=${encodeURIComponent(target)}`;
 
     try {
       const res = await fetch(url, { headers: { 'ngrok-skip-browser-warning': 'true' } });
       const data = await res.json();
-      clientTimelineCache[target] = data; // Cache locally
+      clientTimelineCache[target] = data;
       timelineData = data.snapshots || [];
 
       if (data.groups) activeGroups = data.groups;
@@ -1317,7 +1336,7 @@
       if (timelineData.length > 0) {
         slider.min = 0;
         slider.max = timelineData.length - 1;
-        currentIndex = timelineData.length - 1; // start at latest
+        currentIndex = timelineData.length - 1;
         slider.value = currentIndex;
         renderFrame(currentIndex);
       }
@@ -1328,24 +1347,21 @@
     }
   }
 
-  // Render a specific frame
   function renderFrame(idx) {
     if (!timelineData || timelineData.length === 0 || idx < 0 || idx >= timelineData.length) return;
     const snap = timelineData[idx];
     if (!snap) return;
 
     try {
-      // 1. Slider & Time Badge
       const sliderEl = document.getElementById('timelineSlider');
       if (sliderEl) sliderEl.value = idx;
       const timeBadgeEl = document.getElementById('timeBadge');
-      if (timeBadgeEl) timeBadgeEl.textContent = `${snap.snapshot_time_bkk || ''} น. (GMT+7 Bangkok) • รอบ ${snap.label || ''}`;
+      if (timeBadgeEl) timeBadgeEl.textContent = `${snap.snapshot_time_bkk || ''} BKK • ${snap.label || ''}`;
       const subheader = document.getElementById('oiSubheader');
       if (subheader) {
         subheader.textContent = `Expiry: ${snap.expiry_date} (${snap.expiry_type || 'all'})`;
       }
 
-      // 2. Header Metrics
       const headPutEl = document.getElementById('headPutOI');
       if (headPutEl) headPutEl.textContent = Number(snap.total_put_oi || 0).toLocaleString(undefined, {maximumFractionDigits: 0});
       const headCallEl = document.getElementById('headCallOI');
@@ -1381,10 +1397,9 @@
       const gexEl = document.getElementById('headGEX');
       if (gexEl) {
         gexEl.textContent = `$${Number(netGex / 1000000).toFixed(1)}M`;
-        gexEl.className = `font-bold ${netGex >= 0 ? 'text-emerald-400' : 'text-rose-400'}`;
+        gexEl.className = `font-semibold ${netGex >= 0 ? 'text-emerald-400' : 'text-rose-400'}`;
       }
 
-      // 3. Sub-bar Badges
       const c1 = snap.call1_strike || 0;
       const p1 = snap.put1_strike || 0;
       const c1Pct = spot > 0 ? ((c1 - spot) / spot * 100).toFixed(2) : '0.00';
@@ -1396,13 +1411,12 @@
 
       const rangeWidth = p1 > 0 ? (((c1 - p1) / p1) * 100).toFixed(2) : '0.00';
       const badgeRangeEl = document.getElementById('badgeRangeWidth');
-      if (badgeRangeEl) badgeRangeEl.textContent = `กรอบ P1–C1: ${rangeWidth}% ($${Number(p1).toLocaleString()} – $${Number(c1).toLocaleString()})`;
+      if (badgeRangeEl) badgeRangeEl.textContent = `กรอบ P1–C1: ${rangeWidth}% ($${Number(p1).toLocaleString()}–$${Number(c1).toLocaleString()})`;
 
       const flip = snap.gamma_flip;
       const badgeFlipEl = document.getElementById('badgeFlip');
       if (badgeFlipEl) badgeFlipEl.textContent = flip ? `Flip: $${Number(flip).toLocaleString()}` : 'Flip: N/A';
 
-      // 4. Update Both Charts with matching labels
       const strikes = snap.strikes || [];
       const labels = strikes.map(s => s.strike);
       activeTickSet = computeOptimalTickSet(labels);
@@ -1433,8 +1447,8 @@
 
       if (chartOI) {
         chartOI.data.labels = labels;
-        chartOI.data.datasets[0].data = callData; // Green
-        chartOI.data.datasets[1].data = putData;  // Red
+        chartOI.data.datasets[0].data = callData;
+        chartOI.data.datasets[1].data = putData;
         chartOI.data.datasets[2].data = ivCurve;
         chartOI.update('none');
       }
@@ -1470,7 +1484,7 @@
 
   function startPlayback() {
     isPlaying = true;
-    document.getElementById('playIcon').textContent = '⏸️';
+    document.getElementById('playIcon').innerHTML = SVG_PAUSE;
     document.getElementById('playText').textContent = 'หยุด';
     if (currentIndex >= timelineData.length - 1) {
       currentIndex = 0;
@@ -1489,7 +1503,7 @@
   function pausePlayback() {
     isPlaying = false;
     clearInterval(playInterval);
-    document.getElementById('playIcon').textContent = '▶️';
+    document.getElementById('playIcon').innerHTML = SVG_PLAY;
     document.getElementById('playText').textContent = 'เล่น';
   }
 
