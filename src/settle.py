@@ -127,7 +127,7 @@ def run_settlement(target_date_str: Optional[str] = None, currency: str = "BTC")
     if not snapshot:
         # Settlement only
         note = "settlement only - no OI snapshot collected for this expiry"
-        with get_db() as conn:
+        with get_db(db_path) as conn:
             conn.execute(
                 """
                 INSERT OR REPLACE INTO expiry_results (
@@ -141,8 +141,9 @@ def run_settlement(target_date_str: Optional[str] = None, currency: str = "BTC")
 
         log_execution(
             run_time_str, "1530", "settle", "SUCCESS",
-            f"Settled {target_date_str} at {settlement_price:.2f} (no snapshot)",
+            f"[{currency}] Settled {target_date_str} at {settlement_price:.2f} (no snapshot)",
             fallback_used=1,
+            db_path=db_path,
         )
         return {"status": "success", "note": note, "settlement_price": settlement_price}
 
@@ -223,7 +224,7 @@ def run_settlement(target_date_str: Optional[str] = None, currency: str = "BTC")
             (settlement_price - snap_max_abs_gex_strike) / snap_max_abs_gex_strike * 100.0, 3
         )
 
-    with get_db() as conn:
+    with get_db(db_path) as conn:
         conn.execute(
             """
             INSERT OR REPLACE INTO expiry_results (
