@@ -3,7 +3,11 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>{% block title %}BTC Options Pinning Dashboard{% endblock %}</title>
+  <title>{% block title %}BTC Options Pinning Terminal{% endblock %}</title>
+  <!-- Google Fonts: Inter (UI), IBM Plex Sans Thai (Thai), JetBrains Mono (Tabular Figures) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
   <script>
@@ -11,16 +15,22 @@
       darkMode: 'class',
       theme: {
         extend: {
+          fontFamily: {
+            sans: ['Inter', 'IBM Plex Sans Thai', '-apple-system', 'BlinkMacSystemFont', 'sans-serif'],
+            mono: ['JetBrains Mono', 'ui-monospace', 'SFMono-Regular', 'monospace'],
+          },
           colors: {
             brand: {
-              50: '#f0fdf4',
+              50: '#ecfdf5',
+              400: '#34d399',
               500: '#10b981',
               600: '#059669',
               700: '#047857',
             },
-            darkbg: '#0f172a',
-            darkcard: '#1e293b',
-            darkborder: '#334155',
+            darkbg: '#09090b',
+            darkcard: '#111216',
+            darkelevated: '#171920',
+            darkborder: '#23262f',
           }
         }
       }
@@ -28,91 +38,136 @@
   </script>
   <!-- Chart.js -->
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-  <style>
-    body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Prompt", sans-serif; }
-  </style>
+  <script>
+    if (window.Chart) {
+      Chart.defaults.font.family = "'JetBrains Mono', 'Inter', monospace";
+      Chart.defaults.color = '#71717a';
+      Chart.defaults.borderColor = 'rgba(255, 255, 255, 0.06)';
+    }
+  </script>
+  <link rel="stylesheet" href="/static/terminal.css">
 </head>
-<body class="bg-darkbg text-slate-100 min-h-screen flex flex-col">
+<body class="bg-darkbg text-zinc-100 min-h-screen flex flex-col selection:bg-emerald-500/20 selection:text-emerald-300">
 
-  <!-- Top Navigation Bar -->
-  <header class="bg-darkcard border-b border-darkborder sticky top-0 z-50">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-      <div class="flex items-center justify-between h-16">
-        <!-- Logo & Title -->
-        <div class="flex items-center space-x-3">
-          <div class="w-9 h-9 rounded-lg bg-emerald-500/20 border border-emerald-500/40 flex items-center justify-center font-bold text-emerald-400">
-            ₿
-          </div>
-          <div>
-            <a href="/" class="text-lg font-bold text-white hover:text-emerald-400 transition">BTC Options Pinning</a>
-            <span class="text-xs text-slate-400 block sm:inline sm:ml-2">เวลาไทย (UTC+7) | Deribit Real Data</span>
+  <!-- Top Terminal Header & Navigation -->
+  <header class="bg-[#09090b]/90 backdrop-blur-md border-b border-white/[0.07] sticky top-0 z-50">
+    <div class="max-w-[1400px] mx-auto px-4 sm:px-6 lg:px-8">
+      <!-- Top Utility Row -->
+      <div class="flex items-center justify-between h-12">
+        <div class="flex items-center gap-3">
+          <a href="/" class="flex items-center gap-2.5 group">
+            <div class="w-7 h-7 rounded-md bg-white/[0.04] border border-white/[0.1] flex items-center justify-center text-amber-400 group-hover:border-emerald-500/40 transition-colors">
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M11.767 19.089c4.924.868 6.14-6.025 1.216-6.894m-1.216 6.894L5.86 18.047m5.908 1.042-.347 1.97m1.563-8.864c4.924.869 6.14-6.025 1.215-6.893m-1.215 6.893-3.94-.694m5.155-6.2L8.29 4.26m5.908 1.042.348-1.97M7.48 20.364l3.126-17.727"/>
+              </svg>
+            </div>
+            <span class="text-sm font-semibold tracking-tight text-zinc-100 group-hover:text-white transition-colors">BTC Options Pinning</span>
+          </a>
+          <span class="hidden sm:inline-flex items-center px-2 py-0.5 rounded text-[11px] font-mono text-zinc-400 bg-white/[0.03] border border-white/[0.07]">
+            DERIBIT • UTC+7
+          </span>
+        </div>
+
+        <div class="flex items-center gap-3 text-xs">
+          <div class="flex items-center gap-1.5 text-zinc-400 font-mono text-[11px]">
+            <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+            <span class="hidden md:inline">Real-Time Derivatives Monitor</span>
+            <span class="md:hidden">Live</span>
           </div>
         </div>
       </div>
 
-      <!-- Navigation Tabs -->
-      <nav class="flex space-x-1 overflow-x-auto py-2 text-sm border-t border-darkborder/50">
-        <a href="/" class="px-3 py-1.5 rounded-md font-medium transition {% if page == 'latest' %}bg-emerald-500/20 text-emerald-400 border border-emerald-500/30{% else %}text-slate-300 hover:bg-slate-800 hover:text-white{% endif %}">
-          📊 หน้าล่าสุด
+      <!-- Underline Navigation Tabs -->
+      <nav class="flex items-center gap-1 overflow-x-auto border-t border-white/[0.05] -mb-px scrollbar-none">
+        {% set nav_base = "inline-flex items-center gap-1.5 px-3 py-2.5 text-xs font-medium whitespace-nowrap border-b-2 transition-colors duration-150" %}
+        {% set nav_active = "border-emerald-500 text-zinc-100" %}
+        {% set nav_idle = "border-transparent text-zinc-400 hover:text-zinc-200 hover:border-white/[0.12]" %}
+
+        <a href="/" class="{{ nav_base }} {% if page == 'latest' %}{{ nav_active }}{% else %}{{ nav_idle }}{% endif %}">
+          <svg class="w-3.5 h-3.5 opacity-80" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect width="7" height="9" x="3" y="3" rx="1"/><rect width="7" height="5" x="14" y="3" rx="1"/><rect width="7" height="9" x="14" y="12" rx="1"/><rect width="7" height="5" x="3" y="16" rx="1"/></svg>
+          <span>หน้าล่าสุด</span>
         </a>
-        <a href="/oi_change" class="px-3 py-1.5 rounded-md font-medium transition {% if page == 'oi_change' %}bg-emerald-500/20 text-emerald-400 border border-emerald-500/30{% else %}text-slate-300 hover:bg-slate-800 hover:text-white{% endif %}">
-          📈 การเปลี่ยนแปลง OI
+
+        <a href="/oi_change" class="{{ nav_base }} {% if page == 'oi_change' %}{{ nav_active }}{% else %}{{ nav_idle }}{% endif %}">
+          <svg class="w-3.5 h-3.5 opacity-80" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 7 13.5 15.5 8.5 10.5 2 17"/><polyline points="16 7 22 7 22 13"/></svg>
+          <span>การเปลี่ยนแปลง OI</span>
         </a>
-        <a href="/gex_aggregate" class="px-3 py-1.5 rounded-md font-medium transition {% if page == 'gex_aggregate' %}bg-emerald-500/20 text-emerald-400 border border-emerald-500/30{% else %}text-slate-300 hover:bg-slate-800 hover:text-white{% endif %}">
-          ⚡ GEX รวม
+
+        <a href="/gex_aggregate" class="{{ nav_base }} {% if page == 'gex_aggregate' %}{{ nav_active }}{% else %}{{ nav_idle }}{% endif %}">
+          <svg class="w-3.5 h-3.5 opacity-80" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z"/></svg>
+          <span>GEX รวม</span>
         </a>
-        <a href="/gex_plus" class="px-3 py-1.5 rounded-md font-medium transition {% if page == 'gex_plus' %}bg-emerald-500/20 text-emerald-400 border border-emerald-500/30{% else %}text-slate-300 hover:bg-slate-800 hover:text-white{% endif %}">
-          🌊 GEX+
+
+        <a href="/gex_plus" class="{{ nav_base }} {% if page == 'gex_plus' %}{{ nav_active }}{% else %}{{ nav_idle }}{% endif %}">
+          <svg class="w-3.5 h-3.5 opacity-80" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M2 6c.6.5 1.2 1 2.5 1C7 7 7 5 9.5 5c2.6 0 2.4 2 5 2 2.5 0 2.5-2 5-2 1.3 0 1.9.5 2.5 1"/><path d="M2 12c.6.5 1.2 1 2.5 1 2.5 0 2.5-2 5-2 2.6 0 2.4 2 5 2 2.5 0 2.5-2 5-2 1.3 0 1.9.5 2.5 1"/><path d="M2 18c.6.5 1.2 1 2.5 1 2.5 0 2.5-2 5-2 2.6 0 2.4 2 5 2 2.5 0 2.5-2 5-2 1.3 0 1.9.5 2.5 1"/></svg>
+          <span>GEX+</span>
         </a>
-        <a href="/results" class="px-3 py-1.5 rounded-md font-medium transition {% if page == 'results' %}bg-emerald-500/20 text-emerald-400 border border-emerald-500/30{% else %}text-slate-300 hover:bg-slate-800 hover:text-white{% endif %}">
-          🗄️ ผล Settle & Expiry ย้อนหลัง
+
+        <a href="/results" class="{{ nav_base }} {% if page == 'results' %}{{ nav_active }}{% else %}{{ nav_idle }}{% endif %}">
+          <svg class="w-3.5 h-3.5 opacity-80" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5v14a9 3 0 0 0 18 0V5"/><path d="M3 12a9 3 0 0 0 18 0"/></svg>
+          <span>ผล Settle &amp; Expiry ย้อนหลัง</span>
         </a>
-        <a href="/stats" class="px-3 py-1.5 rounded-md font-medium transition {% if page == 'stats' %}bg-emerald-500/20 text-emerald-400 border border-emerald-500/30{% else %}text-slate-300 hover:bg-slate-800 hover:text-white{% endif %}">
-          🎯 สถิติสะสม (Hit-rate)
+
+        <a href="/stats" class="{{ nav_base }} {% if page == 'stats' %}{{ nav_active }}{% else %}{{ nav_idle }}{% endif %}">
+          <svg class="w-3.5 h-3.5 opacity-80" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg>
+          <span>สถิติสะสม (Hit-rate)</span>
         </a>
-        <a href="/paper_trade" class="px-3 py-1.5 rounded-md font-medium transition {% if page == 'paper_trade' %}bg-emerald-500/20 text-emerald-400 border border-emerald-500/30{% else %}text-slate-300 hover:bg-slate-800 hover:text-white{% endif %}">
-          💼 Paper Trade ($10k)
+
+        <a href="/paper_trade" class="{{ nav_base }} {% if page == 'paper_trade' %}{{ nav_active }}{% else %}{{ nav_idle }}{% endif %}">
+          <svg class="w-3.5 h-3.5 opacity-80" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="14" x="2" y="7" rx="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/></svg>
+          <span>Paper Trade ($10k)</span>
         </a>
-        <a href="/big_expiries" class="px-3 py-1.5 rounded-md font-medium transition {% if page == 'big_expiries' %}bg-emerald-500/20 text-emerald-400 border border-emerald-500/30{% else %}text-slate-300 hover:bg-slate-800 hover:text-white{% endif %}">
-          🗓️ Expiry ขนาดใหญ่
+
+        <a href="/big_expiries" class="{{ nav_base }} {% if page == 'big_expiries' %}{{ nav_active }}{% else %}{{ nav_idle }}{% endif %}">
+          <svg class="w-3.5 h-3.5 opacity-80" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="4" rx="2"/><line x1="16" x2="16" y1="2" y2="6"/><line x1="8" x2="8" y1="2" y2="6"/><line x1="3" x2="21" y1="10" y2="10"/></svg>
+          <span>Expiry ขนาดใหญ่</span>
         </a>
-        <a href="/events" class="px-3 py-1.5 rounded-md font-medium transition {% if page == 'events' %}bg-emerald-500/20 text-emerald-400 border border-emerald-500/30{% else %}text-slate-300 hover:bg-slate-800 hover:text-white{% endif %}">
-          📢 ข่าว/อีเวนต์ & Logs
+
+        <a href="/events" class="{{ nav_base }} {% if page == 'events' %}{{ nav_active }}{% else %}{{ nav_idle }}{% endif %}">
+          <svg class="w-3.5 h-3.5 opacity-80" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><polyline points="4 17 10 11 4 5"/><line x1="12" x2="20" y1="19" y2="19"/></svg>
+          <span>ข่าว/อีเวนต์ &amp; Logs</span>
         </a>
       </nav>
     </div>
   </header>
 
-  <!-- Notification Toast Modal -->
-  <div id="toast" class="hidden fixed bottom-6 right-6 max-w-md bg-slate-800 border border-slate-700 shadow-2xl rounded-xl p-4 z-50 flex items-start space-x-3">
-    <div id="toastIcon" class="text-xl">ℹ️</div>
-    <div class="flex-1">
-      <div id="toastTitle" class="font-bold text-sm text-white">แจ้งเตือน</div>
-      <div id="toastMsg" class="text-xs text-slate-300 mt-0.5">ข้อความ</div>
+  <!-- Notification Toast -->
+  <div id="toast" class="hidden fixed bottom-5 right-5 max-w-sm bg-[#171920] border border-white/[0.12] shadow-2xl rounded-lg p-3.5 z-50 flex items-start gap-3 term-toast">
+    <div id="toastIcon" class="mt-0.5 shrink-0 text-emerald-400">
+      <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
     </div>
-    <button onclick="hideToast()" class="text-slate-400 hover:text-white text-sm">&times;</button>
+    <div class="flex-1 min-w-0">
+      <div id="toastTitle" class="font-medium text-xs text-zinc-100">แจ้งเตือน</div>
+      <div id="toastMsg" class="text-xs text-zinc-400 mt-0.5 leading-relaxed">ข้อความ</div>
+    </div>
+    <button onclick="hideToast()" class="text-zinc-500 hover:text-zinc-200 p-0.5 transition-colors" aria-label="ปิด">
+      <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+    </button>
   </div>
 
   <!-- Main Content Container -->
-  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6">
+  <main class="flex-1 max-w-[1400px] w-full mx-auto px-4 sm:px-6 lg:px-8 py-5">
     {% block content %}{% endblock %}
   </main>
 
   <!-- Footer -->
-  <footer class="bg-darkcard border-t border-darkborder py-4 text-center text-xs text-slate-400">
-    <div class="max-w-7xl mx-auto px-4 flex flex-col sm:flex-row items-center justify-between gap-2">
-      <div>BTC Options Price Pinning Study System • Deribit Public API</div>
-      <div>ตารางเวลา: 06:00 Snapshot วันนี้ | 15:30 Settle & Snapshot พรุ่งนี้ | 21:00 Snapshot พรุ่งนี้</div>
+  <footer class="border-t border-white/[0.06] bg-[#0b0c10] py-3.5 text-xs text-zinc-500">
+    <div class="max-w-[1400px] mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-2">
+      <div class="font-mono text-[11px]">BTC Options Price Pinning Terminal • Deribit Public API</div>
+      <div class="font-mono text-[11px]">Schedule (BKK): 06:00 Snapshot | 15:30 Settle &amp; Roll | 21:00 Snapshot</div>
     </div>
   </footer>
 
   <script>
+    const ICON_SUCCESS = '<svg class="w-4 h-4 text-emerald-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>';
+    const ICON_ERROR = '<svg class="w-4 h-4 text-rose-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg>';
+
     function showToast(title, message, isSuccess = true) {
       const toast = document.getElementById('toast');
       const icon = document.getElementById('toastIcon');
       document.getElementById('toastTitle').textContent = title;
       document.getElementById('toastMsg').textContent = message;
-      icon.textContent = isSuccess ? '✅' : '❌';
+      icon.innerHTML = isSuccess ? ICON_SUCCESS : ICON_ERROR;
       toast.classList.remove('hidden');
       setTimeout(() => { hideToast(); }, 5000);
     }
@@ -122,15 +177,16 @@
 
     async function triggerBackup() {
       const btn = document.getElementById('btnBackup');
+      if (!btn) return;
       const originalText = btn.innerHTML;
-      btn.innerHTML = '<span>⏳ กำลังสำรอง...</span>';
+      btn.innerHTML = '<span>กำลังสำรอง...</span>';
       btn.disabled = true;
 
       try {
         const res = await fetch('/api/backup/gdrive', { method: 'POST' });
         const data = await res.json();
         if (data.success) {
-          showToast('สำรองข้อมูลสำเร็จ ☁️', data.message || 'บันทึกไฟล์ขึ้น Google Drive เรียบร้อยแล้ว', true);
+          showToast('สำรองข้อมูลสำเร็จ', data.message || 'บันทึกไฟล์ขึ้น Google Drive เรียบร้อยแล้ว', true);
         } else {
           showToast('พบข้อผิดพลาด', data.detail || data.error || 'ไม่สามารถสำรองข้อมูลได้', false);
         }
@@ -144,8 +200,9 @@
 
     async function triggerRun(action) {
       const btn = action === 'snapshot' ? document.getElementById('btnSnap') : document.getElementById('btnSettle');
+      if (!btn) return;
       const originalText = btn.innerHTML;
-      btn.innerHTML = '<span>⏳ กำลังดำเนินการ...</span>';
+      btn.innerHTML = '<span>กำลังดำเนินการ...</span>';
       btn.disabled = true;
 
       try {
