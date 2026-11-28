@@ -1,88 +1,87 @@
 {% extends "base.html" %}
 
-{% block title %}GEX+ Matrix (Kingfisher Style) - BTC Options Pinning{% endblock %}
+{% block title %}GEX+ Matrix - BTC Options Pinning Terminal{% endblock %}
 
 {% block content %}
-<div class="space-y-6">
+<div class="space-y-5">
 
   <!-- Header Banner -->
-  <div class="flex flex-col md:flex-row md:items-center justify-between pb-4 border-b border-darkborder gap-4">
+  <div class="flex flex-col md:flex-row md:items-center justify-between pb-4 border-b border-white/[0.07] gap-4">
     <div>
       <div class="flex items-center gap-2.5">
-        <span class="px-2.5 py-1 rounded bg-cyan-500/20 text-cyan-400 border border-cyan-500/30 text-xs font-bold uppercase tracking-wider">
-          🌊 2D Strike-Resolved Model
+        <span class="px-2 py-0.5 rounded bg-sky-500/10 text-sky-400 border border-sky-500/20 text-[11px] font-mono uppercase tracking-wider">
+          2D Strike-Resolved Model
         </span>
-        <h1 class="text-xl sm:text-2xl font-bold text-white flex items-center gap-2">
-          <span>Kingfisher GEX+ Matrix</span>
-        </h1>
+        <h1 class="text-lg sm:text-xl font-semibold text-zinc-100 tracking-tight">Kingfisher GEX+ Matrix</h1>
       </div>
-      <p class="text-xs text-slate-400 mt-1.5">
-        แบบจำลองจำลองแรงเหวี่ยงและความหนืดของ Dealer Gamma ตามราคา Spot และ Implied Volatility (IV) รอบล่าสุด ({{ latest_time or 'ไม่มีข้อมูล' }})
+      <p class="text-xs text-zinc-400 mt-1">
+        แบบจำลองแรงเหวี่ยงและความหนืดของ Dealer Gamma ตามราคา Spot และ Implied Volatility (IV) • อัปเดต: {{ latest_time or 'ไม่มีข้อมูล' }}
       </p>
     </div>
 
     <!-- Quick Stat Badges -->
-    <div class="flex flex-wrap items-center gap-2.5">
-      <div class="bg-darkcard border border-darkborder px-3 py-1.5 rounded-lg flex items-center gap-2">
-        <span class="text-xs text-slate-400">BTC Spot</span>
-        <span id="badgeSpot" class="text-sm font-bold text-emerald-400 font-mono">${{ "{:,.2f}".format(latest_spot) if latest_spot else "---" }}</span>
+    <div class="flex flex-wrap items-center gap-2">
+      <div class="term-subpanel px-3 py-1.5 flex items-center gap-2">
+        <span class="text-[11px] text-zinc-400">BTC Spot</span>
+        <span id="badgeSpot" class="text-xs font-semibold text-emerald-400 font-mono tabular-nums">${{ "{:,.2f}".format(latest_spot) if latest_spot else "---" }}</span>
       </div>
-      <div class="bg-darkcard border border-darkborder px-3 py-1.5 rounded-lg flex items-center gap-2">
-        <span class="text-xs text-slate-400">ATM IV</span>
-        <span id="badgeIv" class="text-sm font-bold text-emerald-400 font-mono">{{ "{:.2f}%".format(latest_iv) if latest_iv else "---" }}</span>
+      <div class="term-subpanel px-3 py-1.5 flex items-center gap-2">
+        <span class="text-[11px] text-zinc-400">ATM IV</span>
+        <span id="badgeIv" class="text-xs font-semibold text-sky-400 font-mono tabular-nums">{{ "{:.2f}%".format(latest_iv) if latest_iv else "---" }}</span>
       </div>
-      <button onclick="fetchGexPlusData()" class="bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs px-3 py-2 rounded-lg border border-darkborder transition flex items-center gap-1.5 shadow">
-        <span id="refreshIcon">🔄</span> รีเฟรช
+      <button onclick="fetchGexPlusData()" class="term-btn px-3 py-1.5 text-xs font-medium inline-flex items-center gap-1.5">
+        <span id="refreshIcon" class="inline-flex">
+          <svg class="w-3.5 h-3.5 text-zinc-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/></svg>
+        </span>
+        <span>รีเฟรช</span>
       </button>
     </div>
   </div>
 
   <!-- Filter & Controls Toolbar -->
-  <div class="bg-darkcard border border-darkborder rounded-xl p-4 shadow-lg flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-    <!-- Expiry Quick Buttons & Dropdown -->
-    <div class="flex flex-wrap items-center gap-2">
-      <span class="text-xs font-semibold text-slate-400 mr-1">เลือกสัญญา:</span>
-      <button onclick="setExpiry('all')" id="btn_all" class="expiry-btn px-3 py-1.5 rounded-lg text-xs font-medium transition bg-cyan-500/20 text-cyan-400 border border-cyan-500/40 shadow-sm">
-        🌐 รวมทุก Expiry (ทั้งตลาด)
+  <div class="term-panel p-3.5 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+    <div class="flex flex-wrap items-center gap-1.5">
+      <span class="text-[11px] font-medium text-zinc-400 mr-1.5">Target Expiry</span>
+      <button onclick="setExpiry('all')" id="btn_all" class="expiry-btn px-2.5 py-1.5 rounded-md text-xs font-medium transition bg-sky-500/15 text-sky-300 border border-sky-500/30">
+        ทุก Expiry (All Book)
       </button>
-      <button onclick="setExpiry('group_today')" id="btn_group_today" class="expiry-btn px-3 py-1.5 rounded-lg text-xs font-medium transition text-slate-300 hover:bg-slate-800 hover:text-white border border-transparent">
-        ⚡ วันนี้/พรุ่งนี้
+      <button onclick="setExpiry('group_today')" id="btn_group_today" class="expiry-btn px-2.5 py-1.5 rounded-md text-xs font-medium transition text-zinc-400 hover:bg-white/[0.04] hover:text-zinc-200 border border-white/[0.06]">
+        วันนี้/พรุ่งนี้
       </button>
-      <button onclick="setExpiry('group_weekly')" id="btn_group_weekly" class="expiry-btn px-3 py-1.5 rounded-lg text-xs font-medium transition text-slate-300 hover:bg-slate-800 hover:text-white border border-transparent">
-        📅 สัปดาห์นี้
+      <button onclick="setExpiry('group_weekly')" id="btn_group_weekly" class="expiry-btn px-2.5 py-1.5 rounded-md text-xs font-medium transition text-zinc-400 hover:bg-white/[0.04] hover:text-zinc-200 border border-white/[0.06]">
+        สัปดาห์นี้
       </button>
-      <button onclick="setExpiry('group_monthly')" id="btn_group_monthly" class="expiry-btn px-3 py-1.5 rounded-lg text-xs font-medium transition text-slate-300 hover:bg-slate-800 hover:text-white border border-transparent">
-        🗓️ เดือนนี้
+      <button onclick="setExpiry('group_monthly')" id="btn_group_monthly" class="expiry-btn px-2.5 py-1.5 rounded-md text-xs font-medium transition text-zinc-400 hover:bg-white/[0.04] hover:text-zinc-200 border border-white/[0.06]">
+        เดือนนี้
       </button>
 
-      <!-- Dropdown for individual expiries -->
-      <select id="singleExpirySelect" onchange="if(this.value) setExpiry(this.value)" class="bg-slate-900 border border-darkborder text-slate-200 text-xs rounded-lg px-2.5 py-1.5 focus:outline-none focus:border-cyan-500">
+      <select id="singleExpirySelect" onchange="if(this.value) setExpiry(this.value)" class="term-input text-xs px-2.5 py-1.5 font-mono">
         <option value="">-- รายสัญญาเดี่ยว --</option>
         {% for exp in active_expiries %}
         <option value="{{ exp.expiry_date }}">
-          {{ exp.expiry_date }} (เหลือ {{ exp.hours_to_expiry }} ชม.)
+          {{ exp.expiry_date }} ({{ exp.hours_to_expiry }}h)
         </option>
         {% endfor %}
       </select>
     </div>
 
     <!-- Parameter Range Selectors -->
-    <div class="flex flex-wrap items-center gap-3">
-      <div class="flex items-center gap-1.5 text-xs text-slate-400">
-        <span>ช่วงราคา:</span>
-        <select id="priceRangeSelect" onchange="fetchGexPlusData()" class="bg-slate-900 border border-darkborder text-slate-200 text-xs rounded-lg px-2 py-1 focus:outline-none focus:border-cyan-500">
+    <div class="flex flex-wrap items-center gap-3 text-xs">
+      <div class="flex items-center gap-2 text-zinc-400">
+        <span>Price Span</span>
+        <select id="priceRangeSelect" onchange="fetchGexPlusData()" class="term-input text-xs px-2 py-1 font-mono">
           <option value="0.15">±15%</option>
-          <option value="0.20" selected>±20% (ค่ามาตรฐาน)</option>
+          <option value="0.20" selected>±20% (Std)</option>
           <option value="0.25">±25%</option>
           <option value="0.30">±30%</option>
         </select>
       </div>
 
-      <div class="flex items-center gap-1.5 text-xs text-slate-400">
-        <span>ช่วง IV:</span>
-        <select id="ivRangeSelect" onchange="fetchGexPlusData()" class="bg-slate-900 border border-darkborder text-slate-200 text-xs rounded-lg px-2 py-1 focus:outline-none focus:border-cyan-500">
+      <div class="flex items-center gap-2 text-zinc-400">
+        <span>IV Span</span>
+        <select id="ivRangeSelect" onchange="fetchGexPlusData()" class="term-input text-xs px-2 py-1 font-mono">
           <option value="0.20">±20%</option>
-          <option value="0.30" selected>±30% (ค่ามาตรฐาน)</option>
+          <option value="0.30" selected>±30% (Std)</option>
           <option value="0.40">±40%</option>
         </select>
       </div>
@@ -90,205 +89,204 @@
   </div>
 
   <!-- Heatmap Canvas Card -->
-  <div class="bg-darkcard border border-darkborder rounded-xl p-4 sm:p-5 shadow-2xl relative">
-    
-    <!-- Heatmap Top Legend & Metadata -->
-    <div class="flex flex-col sm:flex-row sm:items-center justify-between pb-3 mb-3 border-b border-darkborder/70 gap-3">
+  <div class="term-panel p-4 relative">
+    <!-- Top Legend -->
+    <div class="flex flex-col sm:flex-row sm:items-center justify-between pb-3 mb-3 border-b border-white/[0.06] gap-3">
       <div class="flex items-center gap-3">
-        <span class="text-sm font-bold text-white flex items-center gap-2">
-          <span>📊 Heatmap จำลอง Dealer Net GEX</span>
-        </span>
-        <span id="heatmapSubtitle" class="text-xs text-slate-400 hidden md:inline">
-          แกน Y: Spot Price ($) | แกน X: Implied Volatility (%)
+        <span class="text-xs font-semibold text-zinc-100">Dealer Net GEX Surface</span>
+        <span id="heatmapSubtitle" class="text-[11px] font-mono text-zinc-500 hidden md:inline">
+          Y: Spot Price ($) | X: Implied Volatility (%)
         </span>
       </div>
 
-      <!-- Colorbar Legend (Kingfisher Style) -->
-      <div class="flex items-center gap-3 text-xs">
+      <!-- Colorbar Legend -->
+      <div class="flex items-center gap-2.5 text-xs font-mono tabular-nums">
         <div class="flex items-center gap-1.5">
-          <div class="w-6 h-3.5 rounded bg-rose-500 shadow-sm"></div>
-          <span id="lblMinGex" class="text-rose-400 font-mono font-bold">-XX.Xm</span>
+          <div class="w-3 h-3 rounded-sm bg-rose-500"></div>
+          <span id="lblMinGex" class="text-rose-400 font-semibold">-XX.Xm</span>
         </div>
-        <div class="w-28 sm:w-44 h-3 rounded-full relative overflow-hidden shadow-inner border border-slate-700/60" style="background: linear-gradient(to right, #e11d48, #d946ef 35%, #0b0f19 50%, #06b6d4 65%, #10b981);">
-          <div class="absolute inset-y-0 left-1/2 w-0.5 bg-slate-500"></div>
+        <div class="w-28 sm:w-44 h-2.5 rounded-full relative overflow-hidden border border-white/[0.1]" style="background: linear-gradient(to right, #e11d48, #d946ef 35%, #090a0d 50%, #06b6d4 65%, #10b981);">
+          <div class="absolute inset-y-0 left-1/2 w-px bg-white/40"></div>
         </div>
         <div class="flex items-center gap-1.5">
-          <span id="lblMaxGex" class="text-emerald-400 font-mono font-bold">+XX.Xm</span>
-          <div class="w-6 h-3.5 rounded bg-emerald-500 shadow-sm"></div>
+          <span id="lblMaxGex" class="text-emerald-400 font-semibold">+XX.Xm</span>
+          <div class="w-3 h-3 rounded-sm bg-emerald-500"></div>
         </div>
       </div>
     </div>
 
-    <!-- Canvas Container with Loading Overlay -->
-    <div class="relative w-full overflow-hidden rounded-xl bg-[#090d16] border border-slate-800 shadow-inner" style="min-height: 560px;">
-      
-      <!-- Loading Spinner Overlay -->
-      <div id="loadingOverlay" class="absolute inset-0 bg-darkbg/80 backdrop-blur-sm z-20 flex flex-col items-center justify-center gap-3 transition-opacity">
-        <div class="w-10 h-10 border-4 border-cyan-500/20 border-t-cyan-400 rounded-full animate-spin"></div>
-        <div class="text-xs font-medium text-slate-300">กำลังคำนวณ Strike-Resolved GEX Matrix...</div>
+    <!-- Canvas Container -->
+    <div class="relative w-full overflow-hidden rounded-lg bg-[#08090c] border border-white/[0.07]" style="min-height: 560px;">
+      <!-- Loading Overlay -->
+      <div id="loadingOverlay" class="absolute inset-0 bg-[#09090b]/85 backdrop-blur-sm z-20 flex flex-col items-center justify-center gap-2.5 transition-opacity">
+        <div class="w-7 h-7 border-2 border-white/15 border-t-emerald-400 rounded-full animate-spin"></div>
+        <div class="text-xs font-mono text-zinc-400">Computing Strike-Resolved GEX Matrix...</div>
       </div>
 
-      <!-- Interactive HTML5 Canvas -->
+      <!-- Interactive Canvas -->
       <canvas id="gexCanvas" class="w-full h-full block cursor-crosshair"></canvas>
 
-      <!-- Floating HUD Tooltip Card -->
-      <div id="hudCard" class="hidden absolute pointer-events-none z-30 bg-slate-900/95 border border-cyan-500/40 shadow-2xl rounded-xl p-3.5 backdrop-blur-md w-72 text-xs transition-transform duration-75">
-        <div class="flex items-center justify-between pb-1.5 mb-1.5 border-b border-slate-700/80">
-          <span class="font-bold text-white flex items-center gap-1.5">
-            <span class="w-2 h-2 rounded-full bg-cyan-400 animate-ping"></span>
-            จุดจำลองสถานการณ์
+      <!-- Floating HUD Tooltip -->
+      <div id="hudCard" class="hidden absolute pointer-events-none z-30 bg-[#111216]/95 border border-white/[0.14] shadow-2xl rounded-lg p-3 backdrop-blur-md w-72 text-xs">
+        <div class="flex items-center justify-between pb-1.5 mb-2 border-b border-white/[0.07]">
+          <span class="font-medium text-zinc-200 flex items-center gap-1.5 text-[11px]">
+            <span class="w-1.5 h-1.5 rounded-full bg-sky-400"></span>
+            Scenario Simulation
           </span>
-          <span id="hudRegimeBadge" class="px-1.5 py-0.5 rounded text-[10px] font-bold">---</span>
+          <span id="hudRegimeBadge" class="px-1.5 py-0.5 rounded text-[10px] font-mono font-semibold">---</span>
         </div>
-        <div class="grid grid-cols-2 gap-2 text-slate-300 font-mono">
+        <div class="grid grid-cols-2 gap-2 text-zinc-300 font-mono tabular-nums">
           <div>
-            <div class="text-[10px] text-slate-400">ราคา Spot จำลอง</div>
-            <div id="hudSpot" class="font-bold text-white text-sm">---</div>
-            <div id="hudSpotDiff" class="text-[10px] text-slate-400">---</div>
+            <div class="text-[10px] text-zinc-500 font-sans">Simulated Spot</div>
+            <div id="hudSpot" class="font-semibold text-zinc-100 text-sm">---</div>
+            <div id="hudSpotDiff" class="text-[10px] text-zinc-400">---</div>
           </div>
           <div>
-            <div class="text-[10px] text-slate-400">IV จำลอง</div>
-            <div id="hudIv" class="font-bold text-sky-300 text-sm">---</div>
-            <div id="hudIvDiff" class="text-[10px] text-slate-400">---</div>
+            <div class="text-[10px] text-zinc-500 font-sans">Simulated IV</div>
+            <div id="hudIv" class="font-semibold text-sky-300 text-sm">---</div>
+            <div id="hudIvDiff" class="text-[10px] text-zinc-400">---</div>
           </div>
         </div>
-        <div class="mt-2 pt-2 border-t border-slate-800 flex items-baseline justify-between">
-          <span class="text-slate-400">Net Dealer GEX:</span>
-          <span id="hudGex" class="font-bold text-sm font-mono">---</span>
+        <div class="mt-2 pt-2 border-t border-white/[0.07] flex items-baseline justify-between">
+          <span class="text-zinc-400 text-[11px]">Net Dealer GEX</span>
+          <span id="hudGex" class="font-semibold text-xs font-mono tabular-nums">---</span>
         </div>
-        <div id="hudActionText" class="mt-1.5 text-[10px] text-slate-400 leading-tight">
+        <div id="hudActionText" class="mt-1.5 text-[11px] text-zinc-400 leading-snug">
           ---
         </div>
       </div>
     </div>
 
-    <!-- Active Key Reference Badges Bar -->
-    <div class="mt-3 flex flex-wrap items-center justify-between text-xs text-slate-400 gap-2 pt-2 border-t border-darkborder/50">
+    <!-- Active Key Reference Footer -->
+    <div class="mt-3 flex flex-wrap items-center justify-between text-[11px] text-zinc-400 gap-2 pt-2.5 border-t border-white/[0.05] font-mono">
       <div class="flex flex-wrap items-center gap-4">
         <span class="flex items-center gap-1.5">
           <span class="w-3 h-0.5 border-t border-dashed border-emerald-400 inline-block"></span>
-          <span>เส้นประเขียวขวา: Spot ปัจจุบัน (<span id="refSpotVal" class="text-emerald-400 font-mono font-bold">---</span>)</span>
+          <span>Spot: <span id="refSpotVal" class="text-emerald-400 font-semibold">---</span></span>
         </span>
         <span class="flex items-center gap-1.5">
           <span class="w-0.5 h-3 border-l border-dashed border-emerald-400 inline-block"></span>
-          <span>เส้นประเขียวตั้ง: ATM IV (<span id="refIvVal" class="text-emerald-400 font-mono font-bold">---</span>)</span>
+          <span>ATM IV: <span id="refIvVal" class="text-emerald-400 font-semibold">---</span></span>
         </span>
         <span class="flex items-center gap-1.5">
           <span class="w-3 h-0.5 border-t border-dashed border-emerald-400 inline-block"></span>
-          <span>กล่อง MAX: แม่เหล็กดูดราคา (<span id="refMaxVal" class="text-emerald-400 font-mono font-bold">---</span>)</span>
+          <span>MAX Pin: <span id="refMaxVal" class="text-emerald-400 font-semibold">---</span></span>
         </span>
         <span class="flex items-center gap-1.5">
           <span class="w-3 h-0.5 border-t border-dotted border-rose-400 inline-block"></span>
-          <span>กล่อง MIN: จุดเร่งความผันผวน (<span id="refMinVal" class="text-rose-400 font-mono font-bold">---</span>)</span>
+          <span>MIN Accel: <span id="refMinVal" class="text-rose-400 font-semibold">---</span></span>
         </span>
       </div>
-      <div>
-        <span class="text-slate-400 text-[11px]">Hover บน Heatmap เพื่อจำลองสถานการณ์</span>
+      <div class="font-sans text-zinc-500">
+        Hover crosshair บน Heatmap เพื่อจำลองค่า Spot / IV
       </div>
     </div>
   </div>
 
   <!-- Four Bento Analytical Cards -->
-  <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+  <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-3.5">
     <!-- Card 1: Current Regime -->
-    <div class="bg-darkcard border border-darkborder rounded-xl p-4 shadow">
+    <div class="term-panel p-4">
       <div class="flex items-center justify-between text-xs">
-        <span class="text-slate-400 uppercase tracking-wider font-semibold">สถานะ Dealer ปัจจุบัน</span>
-        <span id="cardRegimePill" class="px-2 py-0.5 rounded font-bold text-[11px] bg-emerald-500/20 text-emerald-400 border border-emerald-500/30">
-          🟢 Long Gamma
+        <span class="text-zinc-400 font-medium">สถานะ Dealer ปัจจุบัน</span>
+        <span id="cardRegimePill" class="px-2 py-0.5 rounded font-mono font-semibold text-[10px] bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
+          Long Gamma
         </span>
       </div>
       <div class="mt-3">
-        <div id="cardCurrentGex" class="text-2xl font-bold font-mono text-emerald-400">+$0.0m</div>
-        <div class="text-xs text-slate-400 mt-1">USD ต่อการขยับ Spot 1%</div>
+        <div id="cardCurrentGex" class="text-2xl font-semibold font-mono tabular-nums text-emerald-400">+$0.0m</div>
+        <div class="text-[11px] text-zinc-500 mt-0.5">USD / 1% Spot move</div>
       </div>
-      <div id="cardRegimeDesc" class="mt-3 pt-2 border-t border-darkborder/50 text-xs text-slate-400">
+      <div id="cardRegimeDesc" class="mt-3 pt-2.5 border-t border-white/[0.06] text-xs text-zinc-400 leading-relaxed">
         Market Maker ช่วยซับแรงกระแทก ลดความผันผวนของตลาด
       </div>
     </div>
 
-    <!-- Card 2: Volatility Magnet (Max GEX) -->
-    <div class="bg-darkcard border border-darkborder rounded-xl p-4 shadow">
+    <!-- Card 2: Volatility Magnet -->
+    <div class="term-panel p-4">
       <div class="flex items-center justify-between text-xs">
-        <span class="text-slate-400 uppercase tracking-wider font-semibold">แม่เหล็กดูดราคา (Max GEX)</span>
-        <span class="px-2 py-0.5 rounded font-bold text-[11px] bg-emerald-500/20 text-emerald-400 border border-emerald-500/30">
-          🧲 Pin Magnet
+        <span class="text-zinc-400 font-medium">แม่เหล็กดูดราคา (Max GEX)</span>
+        <span class="px-2 py-0.5 rounded font-mono font-semibold text-[10px] bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
+          Pin Magnet
         </span>
       </div>
       <div class="mt-3">
-        <div id="cardMaxGexSpot" class="text-2xl font-bold font-mono text-emerald-400">$---</div>
-        <div class="text-xs text-slate-400 mt-1">Net GEX: <span id="cardMaxGexVal" class="text-white font-mono font-semibold">---</span></div>
+        <div id="cardMaxGexSpot" class="text-2xl font-semibold font-mono tabular-nums text-emerald-400">$---</div>
+        <div class="text-[11px] text-zinc-400 mt-0.5 font-mono">Net GEX: <span id="cardMaxGexVal" class="text-zinc-200 font-semibold">---</span></div>
       </div>
-      <div id="cardMaxGexDist" class="mt-3 pt-2 border-t border-darkborder/50 text-xs text-slate-400">
+      <div id="cardMaxGexDist" class="mt-3 pt-2.5 border-t border-white/[0.06] text-xs text-zinc-400 leading-relaxed">
         ระดับราคาที่มีแรงดูดของ Market Maker หนาแน่นที่สุด
       </div>
     </div>
 
-    <!-- Card 3: Volatility Accelerator (Min GEX) -->
-    <div class="bg-darkcard border border-darkborder rounded-xl p-4 shadow">
+    <!-- Card 3: Volatility Accelerator -->
+    <div class="term-panel p-4">
       <div class="flex items-center justify-between text-xs">
-        <span class="text-slate-400 uppercase tracking-wider font-semibold">จุดเร่งความผันผวน (Min GEX)</span>
-        <span class="px-2 py-0.5 rounded font-bold text-[11px] bg-rose-500/20 text-rose-400 border border-rose-500/30">
-          ⚠️ Acceleration
+        <span class="text-zinc-400 font-medium">จุดเร่งความผันผวน (Min GEX)</span>
+        <span class="px-2 py-0.5 rounded font-mono font-semibold text-[10px] bg-rose-500/10 text-rose-400 border border-rose-500/20">
+          Acceleration
         </span>
       </div>
       <div class="mt-3">
-        <div id="cardMinGexSpot" class="text-2xl font-bold font-mono text-rose-400">$---</div>
-        <div class="text-xs text-slate-400 mt-1">Net GEX: <span id="cardMinGexVal" class="text-white font-mono font-semibold">---</span></div>
+        <div id="cardMinGexSpot" class="text-2xl font-semibold font-mono tabular-nums text-rose-400">$---</div>
+        <div class="text-[11px] text-zinc-400 mt-0.5 font-mono">Net GEX: <span id="cardMinGexVal" class="text-zinc-200 font-semibold">---</span></div>
       </div>
-      <div id="cardMinGexDist" class="mt-3 pt-2 border-t border-darkborder/50 text-xs text-slate-400">
+      <div id="cardMinGexDist" class="mt-3 pt-2.5 border-t border-white/[0.06] text-xs text-zinc-400 leading-relaxed">
         หากหลุดระดับนี้ Dealer จะต้องขายตามน้ำ ขยายช่วงทุบราคา
       </div>
     </div>
 
-    <!-- Card 4: Gamma Flip Point -->
-    <div class="bg-darkcard border border-darkborder rounded-xl p-4 shadow">
+    <!-- Card 4: Gamma Flip -->
+    <div class="term-panel p-4">
       <div class="flex items-center justify-between text-xs">
-        <span class="text-slate-400 uppercase tracking-wider font-semibold">จุดเปลี่ยนสภาวะ (Gamma Flip)</span>
-        <span class="px-2 py-0.5 rounded font-bold text-[11px] bg-amber-500/20 text-amber-400 border border-amber-500/30">
-          ⚖️ Flip Pivot
+        <span class="text-zinc-400 font-medium">จุดเปลี่ยนสภาวะ (Gamma Flip)</span>
+        <span class="px-2 py-0.5 rounded font-mono font-semibold text-[10px] bg-amber-500/10 text-amber-400 border border-amber-500/20">
+          Flip Pivot
         </span>
       </div>
       <div class="mt-3">
-        <div id="cardFlipSpot" class="text-2xl font-bold font-mono text-amber-400">$---</div>
-        <div class="text-xs text-slate-400 mt-1">จุดที่ Net GEX ตัดผ่าน 0</div>
+        <div id="cardFlipSpot" class="text-2xl font-semibold font-mono tabular-nums text-amber-400">$---</div>
+        <div class="text-[11px] text-zinc-500 mt-0.5">ระดับราคาที่ Net GEX ตัดผ่าน 0</div>
       </div>
-      <div id="cardFlipDist" class="mt-3 pt-2 border-t border-darkborder/50 text-xs text-slate-400">
+      <div id="cardFlipDist" class="mt-3 pt-2.5 border-t border-white/[0.06] text-xs text-zinc-400 leading-relaxed">
         เส้นแบ่งระหว่างความสงบนิ่งกับการเกิดเทรนด์รุนแรง
       </div>
     </div>
   </div>
 
-  <!-- Educational & Mechanics Guide Card -->
-  <div class="bg-darkcard border border-darkborder rounded-xl p-5 shadow">
-    <h3 class="text-sm font-bold text-white flex items-center gap-2 mb-3">
-      <span>📖 คู่มืออ่าน Heatmap GEX+ สไตล์ The Kingfisher & มิติ Vanna</span>
+  <!-- Mechanics Guide Card -->
+  <div class="term-panel p-4">
+    <h3 class="text-xs font-semibold uppercase tracking-wider text-zinc-400 mb-3">
+      หลักการตีความ GEX+ Surface &amp; Vanna
     </h3>
-    <div class="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs text-slate-300 leading-relaxed">
-      <div class="bg-slate-900/60 p-3.5 rounded-lg border border-darkborder/40">
-        <div class="font-bold text-cyan-400 mb-1 flex items-center gap-1.5">
-          <span>🟢 แถบสีเขียว/ฟ้า (Long Gamma: $\Delta > 0$)</span>
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs text-zinc-300 leading-relaxed">
+      <div class="term-subpanel p-3.5">
+        <div class="font-semibold text-sky-400 mb-1.5 flex items-center gap-2">
+          <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+          <span>แถบสีเขียว/ฟ้า (Long Gamma)</span>
         </div>
-        <p class="text-slate-400">
-          เมื่อราคาอยู่ในโซนนี้ Market Maker จะเทรด <strong>"สวนทางกับตลาด"</strong> (ขึ้นแล้วขาย / ลงแล้วซื้อ) เพื่อปรับ Delta ให้เป็นกลาง ส่งผลให้ทำหน้าที่เป็น <strong>"โช้คอัพ"</strong> ซับแรงเหวี่ยง ทำให้ราคาวิ่งไซด์เวย์เกาะติด Strike (Sticky Pinning)
+        <p class="text-zinc-400 text-[11px]">
+          เมื่อราคาอยู่ในโซนนี้ Market Maker จะเทรดสวนทางกับตลาด (ขึ้นแล้วขาย / ลงแล้วซื้อ) เพื่อปรับ Delta ให้เป็นกลาง ทำหน้าที่ซับแรงเหวี่ยงทำให้ราคาวิ่งไซด์เวย์เกาะติด Strike
         </p>
       </div>
 
-      <div class="bg-slate-900/60 p-3.5 rounded-lg border border-darkborder/40">
-        <div class="font-bold text-rose-400 mb-1 flex items-center gap-1.5">
-          <span>🟣 แถบสีม่วง/แดง (Short Gamma: $\Delta < 0$)</span>
+      <div class="term-subpanel p-3.5">
+        <div class="font-semibold text-rose-400 mb-1.5 flex items-center gap-2">
+          <span class="w-2 h-2 rounded-full bg-rose-400"></span>
+          <span>แถบสีม่วง/แดง (Short Gamma)</span>
         </div>
-        <p class="text-slate-400">
-          เมื่อราคาหลุดเข้าสู่โซนนี้ Market Maker จะต้องเทรด <strong>"ตามน้ำกับตลาด"</strong> (ขึ้นต้องรีบไล่ซื้อ / ลงต้องเทขายคัท) ทำให้เกิด <strong>"Feedback Loop"</strong> ที่ขยายขนาดการแกว่งตัวของราคา ตลาดจะเคลื่อนที่ไวแบบ Rollercoaster
+        <p class="text-zinc-400 text-[11px]">
+          เมื่อราคาหลุดเข้าโซนนี้ Market Maker จะต้อง Hedging ตามทิศทางตลาด ทำให้เกิด Feedback Loop ขยายขนาดการแกว่งตัว ตลาดจะเคลื่อนที่เร็วและผันผวนสูง
         </p>
       </div>
 
-      <div class="bg-slate-900/60 p-3.5 rounded-lg border border-darkborder/40">
-        <div class="font-bold text-amber-400 mb-1 flex items-center gap-1.5">
-          <span>🌊 ผลกระทบของ Vanna (แกนแนวนอน IV)</span>
+      <div class="term-subpanel p-3.5">
+        <div class="font-semibold text-amber-400 mb-1.5 flex items-center gap-2">
+          <span class="w-2 h-2 rounded-full bg-amber-400"></span>
+          <span>ผลกระทบของ Vanna (แกน IV)</span>
         </div>
-        <p class="text-slate-400">
-          <strong>Vanna</strong> คืออัตราการเปลี่ยนของ Delta เมื่อ IV ขยับ: ที่ IV ต่ำ (ฝั่งซ้าย) แถบ Gamma จะเข้มจัดและทรงพลังมาก หากเกิด <strong>IV Crush</strong> หลังจบอีเวนต์ ราคาจะถูกดูดเข้าสู่ Magnet Strike อย่างรวดเร็ว
+        <p class="text-zinc-400 text-[11px]">
+          Vanna คืออัตราเปลี่ยน Delta เมื่อ IV ขยับ: ที่ IV ต่ำแถบ Gamma จะเข้มข้น หากเกิด IV Crush หลังจบอีเวนต์ ราคาจะถูกดูดเข้าสู่ Magnet Strike อย่างรวดเร็ว
         </p>
       </div>
     </div>
@@ -296,58 +294,61 @@
 
 </div>
 
-<!-- High Performance GEX+ JavaScript Engine -->
+<!-- GEX+ Canvas Engine -->
 <script>
 let gexData = null;
 let currentSelectedExpiry = "{{ selected_expiry or 'all' }}";
 
-// Color interpolator with Kingfisher Cyber Laser Palette & Transparency Mask
 function getGexColor(val, minVal, maxVal) {
   const absVal = Math.abs(val);
   const peak = Math.max(Math.abs(minVal), Math.abs(maxVal), 1.0);
   const norm = absVal / peak;
 
-  // Below threshold: 100% TRANSPARENT so dark blueprint grid shows through
   if (norm < 0.02) {
     return [0, 0, 0, 0];
   }
 
-  // Alpha scale: non-linear so stronger strikes glow brightly like laser beams
   const alpha = Math.round(
     Math.min(255, 45 + 210 * Math.pow(Math.min(1.0, norm * 2.8), 0.65))
   );
 
   if (val > 0) {
-    // Kingfisher Positive: Deep Cyan/Blue (#0284c7) to Electric Cyan (#06b6d4) to Emerald (#10b981)
     const t = Math.min(1.0, val / (maxVal || 1.0));
     if (t < 0.5) {
       const k = t / 0.5;
-      const r = Math.round(2 + k * (6 - 2));
-      const g = Math.round(132 + k * (182 - 132));
-      const b = Math.round(199 + k * (212 - 199));
-      return [r, g, b, alpha];
+      return [
+        Math.round(2 + k * (6 - 2)),
+        Math.round(132 + k * (182 - 132)),
+        Math.round(199 + k * (212 - 199)),
+        alpha
+      ];
     } else {
       const k = (t - 0.5) / 0.5;
-      const r = Math.round(6 + k * (16 - 6));
-      const g = Math.round(182 + k * (185 - 182));
-      const b = Math.round(212 + k * (129 - 212));
-      return [r, g, b, alpha];
+      return [
+        Math.round(6 + k * (16 - 6)),
+        Math.round(182 + k * (185 - 182)),
+        Math.round(212 + k * (129 - 212)),
+        alpha
+      ];
     }
   } else {
-    // Kingfisher Negative: Deep Violet (#7c3aed) to Magenta/Fuchsia (#d946ef) to Crimson (#e11d48)
     const t = Math.min(1.0, absVal / (Math.abs(minVal) || 1.0));
     if (t < 0.5) {
       const k = t / 0.5;
-      const r = Math.round(124 + k * (217 - 124));
-      const g = Math.round(58 + k * (70 - 58));
-      const b = Math.round(237 + k * (239 - 237));
-      return [r, g, b, alpha];
+      return [
+        Math.round(124 + k * (217 - 124)),
+        Math.round(58 + k * (70 - 58)),
+        Math.round(237 + k * (239 - 237)),
+        alpha
+      ];
     } else {
       const k = (t - 0.5) / 0.5;
-      const r = Math.round(217 + k * (225 - 217));
-      const g = Math.round(70 + k * (29 - 70));
-      const b = Math.round(239 + k * (72 - 239));
-      return [r, g, b, alpha];
+      return [
+        Math.round(217 + k * (225 - 217)),
+        Math.round(70 + k * (29 - 70)),
+        Math.round(239 + k * (72 - 239)),
+        alpha
+      ];
     }
   }
 }
@@ -368,11 +369,11 @@ function formatPrice(val) {
 function setExpiry(exp) {
   currentSelectedExpiry = exp;
   document.querySelectorAll('.expiry-btn').forEach(btn => {
-    btn.className = 'expiry-btn px-3 py-1.5 rounded-lg text-xs font-medium transition text-slate-300 hover:bg-slate-800 hover:text-white border border-transparent';
+    btn.className = 'expiry-btn px-2.5 py-1.5 rounded-md text-xs font-medium transition text-zinc-400 hover:bg-white/[0.04] hover:text-zinc-200 border border-white/[0.06]';
   });
   const activeBtn = document.getElementById('btn_' + exp);
   if (activeBtn) {
-    activeBtn.className = 'expiry-btn px-3 py-1.5 rounded-lg text-xs font-medium transition bg-cyan-500/20 text-cyan-400 border border-cyan-500/40 shadow-sm';
+    activeBtn.className = 'expiry-btn px-2.5 py-1.5 rounded-md text-xs font-medium transition bg-sky-500/15 text-sky-300 border border-sky-500/30';
   }
   const select = document.getElementById('singleExpirySelect');
   if (select && exp.startsWith('202')) {
@@ -413,15 +414,12 @@ async function fetchGexPlusData() {
 function updateAnalyticalCards() {
   if (!gexData) return;
 
-  // 1. Current Spot & ATM IV Badges
   document.getElementById('badgeSpot').textContent = formatPrice(gexData.current_spot);
   document.getElementById('badgeIv').textContent = gexData.current_iv.toFixed(2) + "%";
 
-  // 2. Legend labels (exact Kingfisher style: -XX.Xm and +XXX.Xm)
   document.getElementById('lblMinGex').textContent = (gexData.min_gex / 1e6).toFixed(1) + "m";
   document.getElementById('lblMaxGex').textContent = (gexData.max_gex / 1e6).toFixed(1) + "m";
 
-  // 3. Card 1: Current Regime
   const currGex = gexData.current_net_gex || 0;
   const isLong = currGex >= 0;
   const cardCurrentGex = document.getElementById('cardCurrentGex');
@@ -430,30 +428,27 @@ function updateAnalyticalCards() {
 
   cardCurrentGex.textContent = formatUSD(currGex);
   if (isLong) {
-    cardCurrentGex.className = "text-2xl font-bold font-mono text-emerald-400";
-    cardRegimePill.className = "px-2 py-0.5 rounded font-bold text-[11px] bg-emerald-500/20 text-emerald-400 border border-emerald-500/30";
-    cardRegimePill.textContent = "🟢 Long Gamma";
+    cardCurrentGex.className = "text-2xl font-semibold font-mono tabular-nums text-emerald-400";
+    cardRegimePill.className = "px-2 py-0.5 rounded font-mono font-semibold text-[10px] bg-emerald-500/10 text-emerald-400 border border-emerald-500/20";
+    cardRegimePill.textContent = "Long Gamma";
     cardRegimeDesc.textContent = 'Market Maker ช่วยดูดซับแรงกระแทก ซื้อเวลาลง-ขายเวลาขึ้น สภาพตลาดสงบนิ่ง';
   } else {
-    cardCurrentGex.className = "text-2xl font-bold font-mono text-rose-400";
-    cardRegimePill.className = "px-2 py-0.5 rounded font-bold text-[11px] bg-rose-500/20 text-rose-400 border border-rose-500/30";
-    cardRegimePill.textContent = "🟣 Short Gamma";
+    cardCurrentGex.className = "text-2xl font-semibold font-mono tabular-nums text-rose-400";
+    cardRegimePill.className = "px-2 py-0.5 rounded font-mono font-semibold text-[10px] bg-rose-500/10 text-rose-400 border border-rose-500/20";
+    cardRegimePill.textContent = "Short Gamma";
     cardRegimeDesc.textContent = 'Market Maker ขยายแรงเหวี่ยง ต้องขายตามน้ำเวลาลง-ไล่ซื้อเวลาขึ้น ความผันผวนสูง';
   }
 
-  // 4. Card 2: Volatility Magnet
   document.getElementById('cardMaxGexSpot').textContent = formatPrice(gexData.max_gex_spot);
   document.getElementById('cardMaxGexVal').textContent = formatUSD(gexData.max_gex_at_atm);
   const maxDiffPct = ((gexData.max_gex_spot - gexData.current_spot) / gexData.current_spot * 100).toFixed(1);
   document.getElementById('cardMaxGexDist').textContent = `ห่างจาก Spot ปัจจุบัน ${maxDiffPct > 0 ? "+" : ""}${maxDiffPct}% (จุดดูดราคาหลัก)`;
 
-  // 5. Card 3: Volatility Accelerator
   document.getElementById('cardMinGexSpot').textContent = formatPrice(gexData.min_gex_spot);
   document.getElementById('cardMinGexVal').textContent = formatUSD(gexData.min_gex_at_atm);
   const minDiffPct = ((gexData.min_gex_spot - gexData.current_spot) / gexData.current_spot * 100).toFixed(1);
   document.getElementById('cardMinGexDist').textContent = `ห่างจาก Spot ปัจจุบัน ${minDiffPct > 0 ? "+" : ""}${minDiffPct}% (จุดหลุดแนวรับเร่งเทขาย)`;
 
-  // 6. Card 4: Gamma Flip
   if (gexData.gamma_flip_spot) {
     document.getElementById('cardFlipSpot').textContent = formatPrice(gexData.gamma_flip_spot);
     const flipDiffPct = ((gexData.gamma_flip_spot - gexData.current_spot) / gexData.current_spot * 100).toFixed(1);
@@ -463,14 +458,12 @@ function updateAnalyticalCards() {
     document.getElementById('cardFlipDist').textContent = "สภาวะตลาดเป็นทิศทางเดียวตลอดช่วงราคา";
   }
 
-  // Reference lines text
   document.getElementById('refSpotVal').textContent = formatPrice(gexData.current_spot);
   document.getElementById('refIvVal').textContent = gexData.current_iv.toFixed(2) + "%";
   document.getElementById('refMaxVal').textContent = `${formatPrice(gexData.max_gex_spot)} (${formatUSD(gexData.max_gex_at_atm)})`;
   document.getElementById('refMinVal').textContent = `${formatPrice(gexData.min_gex_spot)} (${formatUSD(gexData.min_gex_at_atm)})`;
 }
 
-// Canvas & Heatmap Renderer
 const canvas = document.getElementById('gexCanvas');
 const hud = document.getElementById('hudCard');
 let renderMetrics = null;
@@ -494,14 +487,7 @@ function renderHeatmap() {
   const plotWidth = width - padding.left - padding.right;
   const plotHeight = height - padding.top - padding.bottom;
 
-  renderMetrics = {
-    padding,
-    plotWidth,
-    plotHeight,
-    width,
-    height,
-    dpr
-  };
+  renderMetrics = { padding, plotWidth, plotHeight, width, height, dpr };
 
   const prices = gexData.prices;
   const ivs = gexData.ivs;
@@ -511,11 +497,10 @@ function renderHeatmap() {
 
   if (numPrices < 2 || numIvs < 2) return;
 
-  // 1. Kingfisher Dark Cyber Background
-  ctx.fillStyle = "#090d16";
+  // Obsidian terminal canvas backdrop
+  ctx.fillStyle = "#08090c";
   ctx.fillRect(0, 0, width, height);
 
-  // 2. Offscreen canvas for rendering the raw matrix cells and bilinear upscaling
   const offCanvas = document.createElement('canvas');
   offCanvas.width = numIvs;
   offCanvas.height = numPrices;
@@ -525,7 +510,6 @@ function renderHeatmap() {
   const minGex = gexData.min_gex;
   const maxGex = gexData.max_gex;
 
-  // In canvas image, row 0 is top. So price_idx mapped as (numPrices - 1 - r)
   for (let r = 0; r < numPrices; r++) {
     const pIdx = numPrices - 1 - r;
     const pRow = matrix[pIdx] || [];
@@ -541,12 +525,11 @@ function renderHeatmap() {
   }
   offCtx.putImageData(imgData, 0, 0);
 
-  // 3. Draw Background Blueprint Gridlines
-  ctx.strokeStyle = "rgba(30, 41, 59, 0.45)";
+  // Subtle Gridlines
+  ctx.strokeStyle = "rgba(255, 255, 255, 0.05)";
   ctx.lineWidth = 1;
-  ctx.font = "11px monospace";
+  ctx.font = '11px "JetBrains Mono", monospace';
 
-  // Y-Axis Ticks & Gridlines (Spot Prices)
   const yTickCount = 14;
   for (let i = 0; i <= yTickCount; i++) {
     const frac = i / yTickCount;
@@ -558,13 +541,12 @@ function renderHeatmap() {
     ctx.lineTo(padding.left + plotWidth, y);
     ctx.stroke();
 
-    ctx.fillStyle = "#64748b";
+    ctx.fillStyle = "#71717a";
     ctx.textAlign = "right";
     ctx.textBaseline = "middle";
     ctx.fillText(Math.round(pVal).toString(), padding.left - 10, y);
   }
 
-  // X-Axis Ticks & Gridlines (IV)
   const xTickCount = 7;
   for (let j = 0; j <= xTickCount; j++) {
     const frac = j / xTickCount;
@@ -576,28 +558,25 @@ function renderHeatmap() {
     ctx.lineTo(x, padding.top + plotHeight);
     ctx.stroke();
 
-    ctx.fillStyle = "#64748b";
+    ctx.fillStyle = "#71717a";
     ctx.textAlign = "center";
     ctx.textBaseline = "top";
     ctx.fillText(ivVal.toFixed(2), x, padding.top + plotHeight + 10);
   }
 
-  // Draw Heatmap Overlay with High-Quality Smoothing
   ctx.save();
   ctx.imageSmoothingEnabled = true;
   ctx.imageSmoothingQuality = "high";
   ctx.drawImage(offCanvas, padding.left, padding.top, plotWidth, plotHeight);
   ctx.restore();
 
-  // Axis Title Labels
   ctx.save();
-  ctx.fillStyle = "#64748b";
-  ctx.font = "bold 11px sans-serif";
-  ctx.textAlign = "center";
-  ctx.fillText("IV", padding.left + plotWidth + 25, padding.top + plotHeight + 10);
+  ctx.fillStyle = "#71717a";
+  ctx.font = '600 11px "JetBrains Mono", monospace';
+  ctx.textAlign = "left";
+  ctx.fillText("IV (%)", padding.left + plotWidth + 24, padding.top + plotHeight + 10);
   ctx.restore();
 
-  // Coordinate conversion helpers
   const getXFromIv = (iv) => {
     const frac = (iv - ivs[0]) / (ivs[numIvs - 1] - ivs[0]);
     return padding.left + Math.max(0, Math.min(1, frac)) * plotWidth;
@@ -608,96 +587,83 @@ function renderHeatmap() {
     return padding.top + (1 - Math.max(0, Math.min(1, frac))) * plotHeight;
   };
 
-  // 4. Overlays & Key Marker Lines (Exact Kingfisher Style)
-
-  // Min GEX Volatility Valley line (Dotted Red with Stacked Badge on LEFT)
   if (gexData.min_gex_spot) {
     const yMin = getYFromPrice(gexData.min_gex_spot);
     ctx.save();
     ctx.setLineDash([3, 4]);
     ctx.strokeStyle = "#f43f5e";
-    ctx.lineWidth = 2;
+    ctx.lineWidth = 1.75;
     ctx.beginPath();
     ctx.moveTo(padding.left, yMin);
     ctx.lineTo(padding.left + plotWidth, yMin);
     ctx.stroke();
 
-    // Stacked Badge on LEFT (MIN / -$XX.Xm)
-    drawStackedBadge(ctx, padding.left + 8, yMin, "MIN", formatUSD(gexData.min_gex_at_atm), "#f43f5e", "rgba(76, 5, 25, 0.85)");
+    drawStackedBadge(ctx, padding.left + 8, yMin, "MIN", formatUSD(gexData.min_gex_at_atm), "#f43f5e", "rgba(35, 12, 20, 0.92)");
     ctx.restore();
   }
 
-  // Max GEX Magnet line (Dashed Green with Stacked Badge on LEFT)
   if (gexData.max_gex_spot) {
     const yMax = getYFromPrice(gexData.max_gex_spot);
     ctx.save();
     ctx.setLineDash([6, 6]);
     ctx.strokeStyle = "#10b981";
-    ctx.lineWidth = 2;
+    ctx.lineWidth = 1.75;
     ctx.beginPath();
     ctx.moveTo(padding.left, yMax);
     ctx.lineTo(padding.left + plotWidth, yMax);
     ctx.stroke();
 
-    // Stacked Badge on LEFT (MAX / $XXX.Xm)
-    drawStackedBadge(ctx, padding.left + 8, yMax, "MAX", formatUSD(gexData.max_gex_at_atm), "#10b981", "rgba(6, 78, 59, 0.85)");
+    drawStackedBadge(ctx, padding.left + 8, yMax, "MAX", formatUSD(gexData.max_gex_at_atm), "#10b981", "rgba(8, 30, 24, 0.92)");
     ctx.restore();
   }
 
-  // Current Spot Price Line (Dashed Green with Badge on RIGHT)
   const ySpot = getYFromPrice(gexData.current_spot);
   ctx.save();
   ctx.setLineDash([5, 5]);
   ctx.strokeStyle = "#22c55e";
-  ctx.lineWidth = 1.8;
+  ctx.lineWidth = 1.5;
   ctx.beginPath();
   ctx.moveTo(padding.left, ySpot);
   ctx.lineTo(padding.left + plotWidth, ySpot);
   ctx.stroke();
 
-  // Floating Badge on RIGHT (P: 73949)
-  drawPillBadge(ctx, padding.left + plotWidth - 8, ySpot, "P: " + Math.round(gexData.current_spot), "#22c55e", "rgba(5, 46, 22, 0.9)", false, true);
+  drawPillBadge(ctx, padding.left + plotWidth - 8, ySpot, "P: " + Math.round(gexData.current_spot), "#22c55e", "rgba(10, 26, 18, 0.94)", false, true);
   ctx.restore();
 
-  // Current ATM IV Line (Dashed Green with Badge at TOP)
   const xIv = getXFromIv(gexData.current_iv);
   ctx.save();
   ctx.setLineDash([5, 5]);
   ctx.strokeStyle = "#22c55e";
-  ctx.lineWidth = 1.8;
+  ctx.lineWidth = 1.5;
   ctx.beginPath();
   ctx.moveTo(xIv, padding.top);
   ctx.lineTo(xIv, padding.top + plotHeight);
   ctx.stroke();
 
-  // Floating Badge at TOP (IV: 39.27)
-  drawPillBadge(ctx, xIv, padding.top - 12, "IV: " + gexData.current_iv.toFixed(2), "#22c55e", "rgba(5, 46, 22, 0.9)", true);
+  drawPillBadge(ctx, xIv, padding.top - 12, "IV: " + gexData.current_iv.toFixed(2), "#22c55e", "rgba(10, 26, 18, 0.94)", true);
   ctx.restore();
 
-  // Current Operating Point (Target Crosshair Circle)
   ctx.save();
   ctx.beginPath();
-  ctx.arc(xIv, ySpot, 5, 0, Math.PI * 2);
+  ctx.arc(xIv, ySpot, 4.5, 0, Math.PI * 2);
   ctx.fillStyle = "#22c55e";
   ctx.fill();
-  ctx.strokeStyle = "#ffffff";
-  ctx.lineWidth = 2;
+  ctx.strokeStyle = "#f4f4f5";
+  ctx.lineWidth = 1.75;
   ctx.stroke();
 
   ctx.beginPath();
-  ctx.arc(xIv, ySpot, 10, 0, Math.PI * 2);
-  ctx.strokeStyle = "rgba(34, 197, 94, 0.6)";
-  ctx.lineWidth = 1.5;
+  ctx.arc(xIv, ySpot, 9.5, 0, Math.PI * 2);
+  ctx.strokeStyle = "rgba(34, 197, 94, 0.55)";
+  ctx.lineWidth = 1.25;
   ctx.stroke();
   ctx.restore();
 
-  // Canvas Border Frame
-  ctx.strokeStyle = "#1e293b";
+  ctx.strokeStyle = "rgba(255, 255, 255, 0.08)";
   ctx.lineWidth = 1;
   ctx.strokeRect(padding.left, padding.top, plotWidth, plotHeight);
 }
 
-// Kingfisher Left Stacked Badge (e.g. MIN / -$46.4m)
 function drawStackedBadge(ctx, x, y, title, val, fgColor, bgColor) {
   ctx.save();
   const pw = 58;
@@ -707,30 +673,28 @@ function drawStackedBadge(ctx, x, y, title, val, fgColor, bgColor) {
 
   ctx.fillStyle = bgColor;
   ctx.beginPath();
-  ctx.roundRect(bx, by, pw, ph, 7);
+  ctx.roundRect(bx, by, pw, ph, 6);
   ctx.fill();
 
   ctx.strokeStyle = fgColor;
-  ctx.lineWidth = 1.5;
+  ctx.lineWidth = 1.25;
   ctx.stroke();
 
-  // Top label: MIN / MAX
-  ctx.fillStyle = "#ffffff";
-  ctx.font = "bold 9px sans-serif";
+  ctx.fillStyle = "#e4e4e7";
+  ctx.font = '600 9px "JetBrains Mono", monospace';
   ctx.textAlign = "center";
   ctx.textBaseline = "top";
   ctx.fillText(title, bx + pw / 2, by + 4);
 
-  // Bottom value
   ctx.fillStyle = fgColor;
-  ctx.font = "bold 10px monospace";
+  ctx.font = '600 10px "JetBrains Mono", monospace';
   ctx.fillText(val, bx + pw / 2, by + 18);
   ctx.restore();
 }
 
 function drawPillBadge(ctx, x, y, text, fgColor, bgColor, centerAlign = false, rightAlign = false) {
   ctx.save();
-  ctx.font = "bold 11px monospace";
+  ctx.font = '600 11px "JetBrains Mono", monospace';
   const metrics = ctx.measureText(text);
   const pw = metrics.width + 14;
   const ph = 22;
@@ -743,21 +707,20 @@ function drawPillBadge(ctx, x, y, text, fgColor, bgColor, centerAlign = false, r
 
   ctx.fillStyle = bgColor;
   ctx.beginPath();
-  ctx.roundRect(bx, by, pw, ph, 6);
+  ctx.roundRect(bx, by, pw, ph, 5);
   ctx.fill();
 
   ctx.strokeStyle = fgColor;
-  ctx.lineWidth = 1.5;
+  ctx.lineWidth = 1.25;
   ctx.stroke();
 
   ctx.fillStyle = fgColor;
-  ctx.textAlign = centerAlign ? "center" : (rightAlign ? "center" : "left");
+  ctx.textAlign = "center";
   ctx.textBaseline = "middle";
   ctx.fillText(text, bx + pw / 2, y);
   ctx.restore();
 }
 
-// Mouse Move Interaction & Crosshair
 canvas.addEventListener('mousemove', (e) => {
   if (!gexData || !renderMetrics) return;
 
@@ -779,7 +742,7 @@ canvas.addEventListener('mousemove', (e) => {
   const ctx = canvas.getContext('2d');
   ctx.save();
   ctx.setLineDash([3, 3]);
-  ctx.strokeStyle = "rgba(255, 255, 255, 0.4)";
+  ctx.strokeStyle = "rgba(255, 255, 255, 0.35)";
   ctx.lineWidth = 1;
 
   ctx.beginPath();
@@ -822,17 +785,13 @@ canvas.addEventListener('mousemove', (e) => {
 
   hud.classList.remove('hidden');
 
-  const hudWidth = 280;
-  const hudHeight = 150;
+  const hudWidth = 288;
+  const hudHeight = 155;
   let posX = mouseX + 18;
   let posY = mouseY - 20;
 
-  if (posX + hudWidth > rect.width - 20) {
-    posX = mouseX - hudWidth - 18;
-  }
-  if (posY + hudHeight > rect.height - 20) {
-    posY = rect.height - hudHeight - 20;
-  }
+  if (posX + hudWidth > rect.width - 20) posX = mouseX - hudWidth - 18;
+  if (posY + hudHeight > rect.height - 20) posY = rect.height - hudHeight - 20;
   if (posY < 10) posY = 10;
 
   hud.style.left = posX + "px";
@@ -853,15 +812,15 @@ canvas.addEventListener('mousemove', (e) => {
   hudGex.textContent = formatUSD(interpGex) + " / 1% move";
 
   if (interpGex >= 0) {
-    hudGex.className = "font-bold text-sm font-mono text-emerald-400";
-    hudRegimeBadge.className = "px-1.5 py-0.5 rounded text-[10px] font-bold bg-emerald-500/20 text-emerald-400 border border-emerald-500/40";
-    hudRegimeBadge.textContent = "🟢 Long Gamma";
-    hudActionText.textContent = "⚡ Dealer Action: ซื้อเมื่อราคาตก / ขายเมื่อราคาขึ้น ช่วยลดความผันผวนและดูดราคาเข้าสู่ Strike";
+    hudGex.className = "font-semibold text-xs font-mono tabular-nums text-emerald-400";
+    hudRegimeBadge.className = "px-1.5 py-0.5 rounded text-[10px] font-mono font-semibold bg-emerald-500/10 text-emerald-400 border border-emerald-500/25";
+    hudRegimeBadge.textContent = "Long Gamma";
+    hudActionText.textContent = "Dealer Action: ซื้อเมื่อราคาตก / ขายเมื่อราคาขึ้น ช่วยซับความผันผวนและดึงราคาเข้า Strike";
   } else {
-    hudGex.className = "font-bold text-sm font-mono text-rose-400";
-    hudRegimeBadge.className = "px-1.5 py-0.5 rounded text-[10px] font-bold bg-rose-500/20 text-rose-400 border border-rose-500/40";
-    hudRegimeBadge.textContent = "🟣 Short Gamma";
-    hudActionText.textContent = "⚠️ Dealer Action: ต้องเทขายคัทเมื่อลง / ไล่ซื้อเมื่อขึ้น ขยายความผันผวน มีโอกาสเกิด Rollercoaster";
+    hudGex.className = "font-semibold text-xs font-mono tabular-nums text-rose-400";
+    hudRegimeBadge.className = "px-1.5 py-0.5 rounded text-[10px] font-mono font-semibold bg-rose-500/10 text-rose-400 border border-rose-500/25";
+    hudRegimeBadge.textContent = "Short Gamma";
+    hudActionText.textContent = "Dealer Action: ขายคัทตามน้ำเมื่อลง / ไล่ซื้อเมื่อขึ้น เร่งความผันผวนสูง";
   }
 });
 
