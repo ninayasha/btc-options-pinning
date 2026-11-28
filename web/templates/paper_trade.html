@@ -1,270 +1,210 @@
 {% extends "base.html" %}
 
-{% block title %}Paper Trade ($10,000 Portfolios) - BTC Options Pinning Dashboard{% endblock %}
+{% block title %}Paper Trade ($10k) - BTC Options Pinning Terminal{% endblock %}
 
 {% block content %}
-<div class="space-y-6">
+<div class="space-y-5">
 
-  <!-- Header Banner & Action Controls -->
-  <div class="bg-gradient-to-r from-slate-900 via-indigo-950/40 to-slate-900 border border-slate-700/60 rounded-2xl p-6 shadow-xl flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+  <!-- Header Banner -->
+  <div class="term-panel p-5 flex flex-col md:flex-row md:items-center md:justify-between gap-4">
     <div>
-      <div class="flex items-center space-x-3">
-        <span class="text-3xl">💼</span>
-        <div>
-          <h1 class="text-2xl font-black text-white tracking-tight flex items-center gap-2">
-            BTC Systematic Option Paper Trading
-            <span class="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">
-              Live Simulation
-            </span>
-          </h1>
-          <p class="text-xs sm:text-sm text-slate-300 mt-1">
-            จำลองพอร์ตเทรดจริง 4 รูปแบบ (เงินต้นเริ่มต้นพอร์ตละ <span class="font-bold text-amber-300">$10,000</span> แบ่ง 50% BTC + 50% USD เพื่อทำ Covered Call + Cash-Secured Put สมบูรณ์แบบ)
-          </p>
-        </div>
+      <div class="flex items-center gap-2.5 flex-wrap">
+        <h1 class="text-lg sm:text-xl font-semibold text-zinc-100 tracking-tight">BTC Systematic Option Paper Trading</h1>
+        <span class="text-[11px] font-mono px-2 py-0.5 rounded bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
+          LIVE SIMULATION
+        </span>
       </div>
+      <p class="text-xs text-zinc-400 mt-1">
+        จำลองพอร์ต 4 กลยุทธ์ (ทุนเริ่มต้น <span class="font-mono text-amber-400 font-semibold">$10,000</span> แบ่ง 50% BTC + 50% USD สำหรับ Covered Call &amp; Cash-Secured Put)
+      </p>
     </div>
 
-    <!-- Actions -->
     <div class="flex flex-wrap items-center gap-2">
-      <a href="/api/paper_trade/export_csv" class="px-3.5 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-600 text-xs font-semibold shadow transition flex items-center gap-1.5">
-        <span>⬇️ Export CSV</span>
+      <a href="/api/paper_trade/export_csv" class="term-btn px-3 py-1.5 text-xs font-medium inline-flex items-center gap-1.5">
+        <svg class="w-3.5 h-3.5 text-zinc-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+        <span>Export CSV</span>
       </a>
-      <button onclick="resetPortfolios()" class="px-3.5 py-2 rounded-lg bg-rose-950/40 hover:bg-rose-900/60 text-rose-300 border border-rose-800/60 text-xs font-semibold shadow transition flex items-center gap-1.5">
-        <span>🔄 รีเซ็ตพอร์ตเป็น $10,000</span>
+      <button onclick="resetPortfolios()" class="px-3 py-1.5 rounded-md bg-rose-500/10 hover:bg-rose-500/20 text-rose-300 border border-rose-500/25 text-xs font-medium transition-colors">
+        รีเซ็ตพอร์ต ($10,000)
       </button>
-      <button onclick="window.location.reload()" class="px-3.5 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold shadow transition flex items-center gap-1.5">
-        <span>⚡ รีเฟรชข้อมูล</span>
+      <button onclick="window.location.reload()" class="px-3 py-1.5 rounded-md bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-medium transition-colors">
+        รีเฟรชข้อมูล
       </button>
     </div>
   </div>
 
-  <!-- Current Market Anchor -->
-  <div class="bg-darkcard border border-darkborder rounded-xl px-4 py-2.5 flex items-center justify-between text-xs sm:text-sm">
-    <div class="flex items-center space-x-2">
-      <span class="inline-block w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse"></span>
-      <span class="text-slate-400">ราคา BTC ปัจจุบัน (Deribit Index):</span>
-      <span class="text-white font-bold text-base">${{ "{:,.2f}".format(current_spot) }}</span>
+  <!-- Spot Anchor Strip -->
+  <div class="term-subpanel px-4 py-2.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs">
+    <div class="flex items-center gap-2 font-mono tabular-nums">
+      <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+      <span class="text-zinc-400 font-sans">BTC Deribit Index:</span>
+      <span class="text-zinc-100 font-semibold text-sm">${{ "{:,.2f}".format(current_spot) }}</span>
     </div>
-    <div class="text-slate-400">
-      รอบ Expiry: <span class="text-slate-200 font-medium">ทุกวัน และ ทุกวันศุกร์ เวลา 15:00 น. (เวลาไทย)</span>
+    <div class="text-zinc-400 text-[11px] font-mono">
+      Expiry Cycle: Daily &amp; Weekly Fri 15:00 BKK
     </div>
   </div>
 
-  <!-- 4 Portfolio KPI Summary Cards -->
-  <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+  <!-- 4 Portfolio KPI Cards -->
+  <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-3.5">
     {% for p in portfolios %}
     {% set is_profit = p.total_pnl_usd >= 0 %}
-    <div class="bg-darkcard border border-darkborder rounded-xl p-5 shadow-lg flex flex-col justify-between hover:border-slate-500/60 transition relative overflow-hidden">
-      <!-- Top Color Accent Bar -->
-      <div class="absolute top-0 left-0 right-0 h-1 {% if p.id == 1 %}bg-emerald-500{% elif p.id == 2 %}bg-sky-500{% elif p.id == 3 %}bg-purple-500{% else %}bg-amber-500{% endif %}"></div>
-      
+    <div class="term-panel p-4 flex flex-col justify-between relative overflow-hidden">
+      <div class="absolute top-0 left-0 right-0 h-0.5 {% if p.id == 1 %}bg-emerald-500{% elif p.id == 2 %}bg-sky-500{% elif p.id == 3 %}bg-purple-500{% else %}bg-amber-500{% endif %}"></div>
+
       <div>
         <div class="flex items-start justify-between">
           <div>
-            <span class="text-[11px] font-bold uppercase tracking-wider px-2 py-0.5 rounded {% if p.cycle_type == 'daily' %}bg-blue-500/20 text-blue-300 border border-blue-500/30{% else %}bg-purple-500/20 text-purple-300 border border-purple-500/30{% endif %}">
+            <span class="text-[10px] font-mono uppercase tracking-wider px-2 py-0.5 rounded {% if p.cycle_type == 'daily' %}bg-sky-500/10 text-sky-400 border border-sky-500/20{% else %}bg-purple-500/10 text-purple-400 border border-purple-500/20{% endif %}">
               {{ p.cycle_type|upper }} • {{ p.target_strikes|upper }}
             </span>
-            <h3 class="text-sm font-bold text-white mt-2">{{ p.name }}</h3>
+            <h3 class="text-xs font-semibold text-zinc-100 mt-2">{{ p.name }}</h3>
           </div>
-          <span class="text-lg">
-            {% if p.id == 1 %}⚡{% elif p.id == 2 %}🛡️{% elif p.id == 3 %}🏆{% else %}💎{% endif %}
-          </span>
+          <span class="text-[11px] font-mono text-zinc-500">#{{ p.id }}</span>
         </div>
 
-        <!-- Equity & PnL Display -->
-        <div class="mt-4">
-          <div class="text-xs text-slate-400">มูลค่าพอร์ตปัจจุบัน (Equity)</div>
-          <div class="text-2xl font-black text-white mt-0.5">
+        <div class="mt-3.5">
+          <div class="text-[11px] text-zinc-400">Current Equity</div>
+          <div class="text-2xl font-mono font-semibold text-zinc-100 tabular-nums mt-0.5">
             ${{ "{:,.2f}".format(p.total_equity_usd) }}
           </div>
-          <div class="flex items-center space-x-2 mt-1">
-            <span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-bold {% if is_profit %}bg-emerald-500/20 text-emerald-400 border border-emerald-500/30{% else %}bg-rose-500/20 text-rose-400 border border-rose-500/30{% endif %}">
-              {% if is_profit %}+{% endif %}{{ "{:,.2f}".format(p.total_pnl_usd) }} USD ({% if is_profit %}+{% endif %}{{ "{:.2f}".format(p.total_pnl_pct) }}%)
+          <div class="flex items-center gap-2 mt-1.5 font-mono">
+            <span class="px-1.5 py-0.5 rounded text-[11px] font-semibold tabular-nums {% if is_profit %}bg-emerald-500/10 text-emerald-400 border border-emerald-500/20{% else %}bg-rose-500/10 text-rose-400 border border-rose-500/20{% endif %}">
+              {% if is_profit %}+{% endif %}{{ "{:,.2f}".format(p.total_pnl_usd) }} ({% if is_profit %}+{% endif %}{{ "{:.2f}".format(p.total_pnl_pct) }}%)
             </span>
-            <span class="text-[11px] text-slate-400">จาก $10,000</span>
           </div>
         </div>
 
-        <div class="border-t border-slate-700/60 my-3.5"></div>
+        <div class="border-t border-white/[0.06] my-3"></div>
 
-        <!-- Metrics Grid -->
-        <div class="grid grid-cols-2 gap-2 text-xs">
+        <div class="grid grid-cols-2 gap-2 text-xs font-mono tabular-nums">
           <div>
-            <span class="text-slate-400 block text-[11px]">Win Rate</span>
-            <span class="font-bold text-white text-sm">{{ "{:.1f}".format(p.win_rate_pct) }}%</span>
-            <span class="text-[10px] text-slate-400 block">({{ p.winning_trades }}/{{ p.total_trades }} ชนะ)</span>
+            <span class="text-zinc-500 font-sans block text-[10px]">Win Rate</span>
+            <span class="font-semibold text-zinc-100">{{ "{:.1f}".format(p.win_rate_pct) }}%</span>
+            <span class="text-[10px] text-zinc-500 block">({{ p.winning_trades }}/{{ p.total_trades }})</span>
           </div>
           <div>
-            <span class="text-slate-400 block text-[11px]">เบี้ยสะสมที่เก็บได้</span>
-            <span class="font-bold text-amber-300 text-sm">${{ "{:,.2f}".format(p.total_premium_collected_usd) }}</span>
-            <span class="text-[10px] text-slate-400 block">พรีเมียมรับรวม</span>
+            <span class="text-zinc-500 font-sans block text-[10px]">Premium Collected</span>
+            <span class="font-semibold text-amber-400">${{ "{:,.2f}".format(p.total_premium_collected_usd) }}</span>
           </div>
           <div class="mt-1">
-            <span class="text-slate-400 block text-[11px]">Max Drawdown</span>
-            <span class="font-bold text-rose-400 text-xs">{{ "{:.2f}".format(p.max_drawdown_pct) }}%</span>
+            <span class="text-zinc-500 font-sans block text-[10px]">Max Drawdown</span>
+            <span class="font-semibold text-rose-400">{{ "{:.2f}".format(p.max_drawdown_pct) }}%</span>
           </div>
           <div class="mt-1">
-            <span class="text-slate-400 block text-[11px]">Sharpe Ratio</span>
-            <span class="font-bold text-indigo-300 text-xs">{{ p.sharpe_ratio }}</span>
+            <span class="text-zinc-500 font-sans block text-[10px]">Sharpe Ratio</span>
+            <span class="font-semibold text-sky-400">{{ p.sharpe_ratio }}</span>
           </div>
         </div>
       </div>
 
-      <!-- Sizing Allocation -->
-      <div class="mt-4 pt-2.5 border-t border-slate-700/40 text-[11px] text-slate-400 flex justify-between items-center">
+      <div class="mt-3 pt-2.5 border-t border-white/[0.05] text-[11px] font-mono tabular-nums text-zinc-400 flex justify-between">
         <div>
-          <span>ถือ BTC: </span>
-          <strong class="text-emerald-400 font-bold">{{ "{:.4f}".format(p.current_btc) }} BTC</strong>
-          <span class="text-[10px] text-slate-400 block">(~${{ "{:,.0f}".format(p.current_btc * current_spot) }})</span>
+          <span class="font-sans text-zinc-500">BTC:</span>
+          <strong class="text-emerald-400">{{ "{:.4f}".format(p.current_btc) }}</strong>
+          <span class="text-[10px] text-zinc-500 block">~${{ "{:,.0f}".format(p.current_btc * current_spot) }}</span>
         </div>
         <div class="text-right">
-          <span>ถือ Cash: </span>
-          <strong class="text-sky-400 font-bold">${{ "{:,.0f}".format(p.current_cash_usd) }}</strong>
-          <span class="text-[10px] text-slate-400 block">USD สำรอง Put</span>
+          <span class="font-sans text-zinc-500">Cash:</span>
+          <strong class="text-sky-400">${{ "{:,.0f}".format(p.current_cash_usd) }}</strong>
+          <span class="text-[10px] text-zinc-500 block">USD Reserve</span>
         </div>
       </div>
     </div>
     {% endfor %}
   </div>
 
-  <!-- Interactive PnL & Equity Curves Chart -->
-  <div class="bg-darkcard border border-darkborder rounded-2xl p-6 shadow-xl">
-    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 pb-4 border-b border-darkborder">
+  <!-- Performance Curve Chart -->
+  <div class="term-panel p-4">
+    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 pb-3 border-b border-white/[0.06]">
       <div>
-        <h2 class="text-lg font-bold text-white flex items-center gap-2">
-          <span>📈</span> กราฟผลการดำเนินงานเปรียบเทียบทั้ง 4 พอร์ต (Performance Curve)
-        </h2>
-        <p class="text-xs text-slate-400 mt-0.5">
-          เปรียบเทียบผลตอบแทนสะสมเทียบกับ Benchmark (BTC Buy & Hold 100%)
-        </p>
+        <h2 class="text-sm font-semibold text-zinc-100">Performance Curve (All 4 Portfolios vs BTC Hold)</h2>
+        <p class="text-[11px] text-zinc-400 mt-0.5">เปรียบเทียบผลตอบแทนสะสมกับ Benchmark</p>
       </div>
 
-      <!-- Chart Metric Switcher -->
-      <div class="inline-flex rounded-lg p-1 bg-slate-900 border border-slate-700">
-        <button id="btnViewPct" onclick="setChartView('pct')" class="px-3 py-1.5 rounded-md text-xs font-semibold bg-emerald-600 text-white shadow transition">
-          ผลตอบแทนสะสม (%)
+      <div class="inline-flex rounded-md p-0.5 bg-[#09090b] border border-white/[0.08]">
+        <button id="btnViewPct" onclick="setChartView('pct')" class="px-3 py-1 rounded text-xs font-medium bg-emerald-600 text-white transition-colors">
+          Return (%)
         </button>
-        <button id="btnViewUsd" onclick="setChartView('usd')" class="px-3 py-1.5 rounded-md text-xs font-semibold text-slate-400 hover:text-white transition">
-          มูลค่าพอร์ต ($ USD)
+        <button id="btnViewUsd" onclick="setChartView('usd')" class="px-3 py-1 rounded text-xs font-medium text-zinc-400 hover:text-zinc-200 transition-colors">
+          Equity ($ USD)
         </button>
       </div>
     </div>
 
-    <!-- Chart Canvas -->
     <div class="relative w-full h-80 sm:h-96 mt-4">
       <canvas id="performanceChart"></canvas>
     </div>
 
-    <!-- Chart Legend Custom -->
-    <div class="flex flex-wrap items-center justify-center gap-4 sm:gap-6 mt-4 pt-3 border-t border-darkborder/50 text-xs">
-      <div class="flex items-center gap-2">
-        <span class="w-3 h-3 rounded-full bg-emerald-500"></span>
-        <span class="text-slate-300 font-medium">พอร์ต 1: Daily C1/P1</span>
-      </div>
-      <div class="flex items-center gap-2">
-        <span class="w-3 h-3 rounded-full bg-sky-500"></span>
-        <span class="text-slate-300 font-medium">พอร์ต 2: Daily C2/P2</span>
-      </div>
-      <div class="flex items-center gap-2">
-        <span class="w-3 h-3 rounded-full bg-purple-500"></span>
-        <span class="text-slate-300 font-medium">พอร์ต 3: Weekly C1/P1</span>
-      </div>
-      <div class="flex items-center gap-2">
-        <span class="w-3 h-3 rounded-full bg-amber-500"></span>
-        <span class="text-slate-300 font-medium">พอร์ต 4: Weekly C2/P2</span>
-      </div>
-      <div class="flex items-center gap-2">
-        <span class="w-3 h-3 border-b-2 border-dashed border-slate-400"></span>
-        <span class="text-slate-400 font-medium">BTC Buy & Hold Benchmark</span>
-      </div>
+    <div class="flex flex-wrap items-center justify-center gap-5 mt-3 pt-3 border-t border-white/[0.05] text-[11px] text-zinc-300">
+      <div class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span><span>Port 1: Daily C1/P1</span></div>
+      <div class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-sky-500"></span><span>Port 2: Daily C2/P2</span></div>
+      <div class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-purple-500"></span><span>Port 3: Weekly C1/P1</span></div>
+      <div class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-amber-500"></span><span>Port 4: Weekly C2/P2</span></div>
+      <div class="flex items-center gap-1.5"><span class="w-3 h-0 border-t-2 border-dashed border-zinc-400"></span><span class="text-zinc-400">BTC Buy &amp; Hold</span></div>
     </div>
   </div>
 
-  <!-- Live Active Positions Table -->
-  <div class="bg-darkcard border border-darkborder rounded-2xl p-6 shadow-xl">
-    <div class="flex items-center justify-between pb-4 border-b border-darkborder">
+  <!-- Active Positions -->
+  <div class="term-panel p-4">
+    <div class="flex items-center justify-between pb-3 border-b border-white/[0.06] mb-3">
       <div>
-        <h2 class="text-lg font-bold text-white flex items-center gap-2">
-          <span>⚡</span> สัญญาที่กำลังรันสด ณ ตอนนี้ (Active Positions)
-        </h2>
-        <p class="text-xs text-slate-400 mt-0.5">
-          สัญญา Covered Call + Cash-Secured Put ที่เปิดขายไว้และกำลังนับถอยหลังสู่ Expiry 15:00 น.
-        </p>
+        <h2 class="text-sm font-semibold text-zinc-100">Active Positions</h2>
+        <p class="text-[11px] text-zinc-400 mt-0.5">สัญญา Covered Call + Cash-Secured Put ที่เปิดขายอยู่</p>
       </div>
-      <span class="text-xs bg-slate-800 text-slate-300 px-3 py-1 rounded-full border border-slate-700">
-        {{ active_trades|length }} สัญญาที่เปิดอยู่
+      <span class="text-[11px] font-mono bg-white/[0.04] text-zinc-300 px-2.5 py-0.5 rounded border border-white/[0.07]">
+        {{ active_trades|length }} Active
       </span>
     </div>
 
-    <div class="overflow-x-auto mt-4">
-      <table class="w-full text-left text-xs">
-        <thead class="bg-slate-900/60 text-slate-400 uppercase text-[11px] font-semibold border-b border-darkborder">
+    <div class="overflow-x-auto border border-white/[0.06] rounded-lg">
+      <table class="term-table w-full text-left text-xs">
+        <thead>
           <tr>
-            <th class="py-3 px-3">พอร์ตโฟลิโอ</th>
-            <th class="py-3 px-3">วันหมดอายุ (Expiry)</th>
-            <th class="py-3 px-3">Call Strike (ขายเต็ม BTC)</th>
-            <th class="py-3 px-3">Put Strike (ขายเต็มเงินสด)</th>
-            <th class="py-3 px-3">กรอบกำไร 100%</th>
-            <th class="py-3 px-3">มูลค่าสัญญารวม (Notional)</th>
-            <th class="py-3 px-3">เบี้ยรับเข้าพอร์ต</th>
-            <th class="py-3 px-3">เวลาที่เหลือ</th>
-            <th class="py-3 px-3 text-center">สถานะปัจจุบัน</th>
+            <th class="py-2.5 px-3">Portfolio</th>
+            <th class="py-2.5 px-3">Expiry</th>
+            <th class="py-2.5 px-3 text-right">Call Strike</th>
+            <th class="py-2.5 px-3 text-right">Put Strike</th>
+            <th class="py-2.5 px-3 text-right">Profit Range</th>
+            <th class="py-2.5 px-3 text-right">Notional</th>
+            <th class="py-2.5 px-3 text-right">Premium</th>
+            <th class="py-2.5 px-3 text-right">DTE (ชม.)</th>
+            <th class="py-2.5 px-3 text-center">Status</th>
           </tr>
         </thead>
-        <tbody class="divide-y divide-darkborder/50 text-slate-200">
+        <tbody class="font-mono text-[11px] text-zinc-200">
           {% for at in active_trades %}
-          <tr class="hover:bg-slate-800/40 transition">
-            <td class="py-3 px-3 font-bold text-white">
-              <span class="px-2 py-0.5 rounded text-[11px] mr-1.5 {% if at.portfolio_id == 1 %}bg-emerald-500/20 text-emerald-400 border border-emerald-500/30{% elif at.portfolio_id == 2 %}bg-sky-500/20 text-sky-400 border border-sky-500/30{% elif at.portfolio_id == 3 %}bg-purple-500/20 text-purple-400 border border-purple-500/30{% else %}bg-amber-500/20 text-amber-400 border border-amber-500/30{% endif %}">
-                พอร์ต {{ at.portfolio_id }}
+          <tr>
+            <td class="py-2.5 px-3 font-sans font-medium text-zinc-100">
+              <span class="px-1.5 py-0.5 rounded text-[10px] font-mono mr-1.5 {% if at.portfolio_id == 1 %}bg-emerald-500/10 text-emerald-400 border border-emerald-500/20{% elif at.portfolio_id == 2 %}bg-sky-500/10 text-sky-400 border border-sky-500/20{% elif at.portfolio_id == 3 %}bg-purple-500/10 text-purple-400 border border-purple-500/20{% else %}bg-amber-500/10 text-amber-400 border border-amber-500/20{% endif %}">
+                P{{ at.portfolio_id }}
               </span>
               {{ at.portfolio_name.split(':')[1] if ':' in at.portfolio_name else at.portfolio_name }}
             </td>
-            <td class="py-3 px-3">
-              <span class="text-white font-medium">{{ at.expiry_date }}</span>
-              <span class="text-[10px] text-slate-400 block">15:00 BKK</span>
+            <td class="py-2.5 px-3">
+              <span class="text-zinc-100 font-semibold">{{ at.expiry_date }}</span>
+              <span class="text-[10px] text-zinc-500 block">15:00 BKK</span>
             </td>
-            <td class="py-3 px-3">
-              <span class="font-bold text-rose-300">${{ "{:,.0f}".format(at.call_strike) }}</span>
-              <span class="text-[10px] text-slate-400 block">
-                ขาย {{ "{:.4f}".format(at.call_size_btc) }} BTC
-              </span>
-              <span class="text-[10px] {% if at.dist_call_pct > 0 %}text-emerald-400{% else %}text-rose-400{% endif %} block">
-                ({{ "{:+.2f}".format(at.dist_call_pct) }}% จาก Spot)
-              </span>
+            <td class="py-2.5 px-3 text-right">
+              <span class="font-semibold text-rose-400">${{ "{:,.0f}".format(at.call_strike) }}</span>
+              <span class="text-[10px] text-zinc-500 block">{{ "{:.4f}".format(at.call_size_btc) }} BTC ({{ "{:+.2f}%".format(at.dist_call_pct) }})</span>
             </td>
-            <td class="py-3 px-3">
-              <span class="font-bold text-emerald-300">${{ "{:,.0f}".format(at.put_strike) }}</span>
-              <span class="text-[10px] text-slate-400 block">
-                ขาย {{ "{:.4f}".format(at.put_size_btc) }} BTC
-              </span>
-              <span class="text-[10px] {% if at.dist_put_pct > 0 %}text-emerald-400{% else %}text-rose-400{% endif %} block">
-                ({{ "{:+.2f}".format(at.dist_put_pct) }}% จาก Spot)
-              </span>
+            <td class="py-2.5 px-3 text-right">
+              <span class="font-semibold text-emerald-400">${{ "{:,.0f}".format(at.put_strike) }}</span>
+              <span class="text-[10px] text-zinc-500 block">{{ "{:.4f}".format(at.put_size_btc) }} BTC ({{ "{:+.2f}%".format(at.dist_put_pct) }})</span>
             </td>
-            <td class="py-3 px-3 font-mono text-slate-300 whitespace-nowrap">
-              ${{ "{:,.0f}".format(at.put_strike) }} – ${{ "{:,.0f}".format(at.call_strike) }}
+            <td class="py-2.5 px-3 text-right text-zinc-300 whitespace-nowrap">${{ "{:,.0f}".format(at.put_strike) }}–${{ "{:,.0f}".format(at.call_strike) }}</td>
+            <td class="py-2.5 px-3 text-right font-semibold text-zinc-100">${{ "{:,.0f}".format(at.total_notional_usd) }}</td>
+            <td class="py-2.5 px-3 text-right">
+              <span class="font-semibold text-amber-400">+${{ "{:,.2f}".format(at.total_premium_collected_usd) }}</span>
+              <span class="text-[10px] text-zinc-500 block">Fee ${{ "{:.2f}".format(at.fees_usd) }}</span>
             </td>
-            <td class="py-3 px-3">
-              <span class="font-bold text-white">${{ "{:,.0f}".format(at.total_notional_usd) }}</span>
-              <span class="text-[10px] text-emerald-400 block">เต็ม 100% เงินต้น</span>
-            </td>
-            <td class="py-3 px-3">
-              <span class="font-bold text-amber-300">+${{ "{:,.2f}".format(at.total_premium_collected_usd) }}</span>
-              <span class="text-[10px] text-slate-400 block">Fee: ${{ "{:.2f}".format(at.fees_usd) }}</span>
-            </td>
-            <td class="py-3 px-3 font-medium text-slate-300">
-              ⏱️ {{ at.hours_left }} ชม.
-            </td>
-            <td class="py-3 px-3 text-center">
+            <td class="py-2.5 px-3 text-right text-zinc-300">{{ at.hours_left }}h</td>
+            <td class="py-2.5 px-3 text-center font-sans">
               {% if at.safety_status == 'SAFE' %}
-              <span class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">
-                ✅ {{ at.safety_label }}
-              </span>
+              <span class="px-2 py-0.5 rounded text-[10px] font-medium bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">{{ at.safety_label }}</span>
               {% else %}
-              <span class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-bold bg-rose-500/20 text-rose-300 border border-rose-500/30">
-                ⚠️ {{ at.safety_label }}
-              </span>
+              <span class="px-2 py-0.5 rounded text-[10px] font-medium bg-rose-500/10 text-rose-400 border border-rose-500/20">{{ at.safety_label }}</span>
               {% endif %}
             </td>
           </tr>
@@ -274,101 +214,78 @@
     </div>
   </div>
 
-  <!-- Historical Trade Journal Table -->
-  <div class="bg-darkcard border border-darkborder rounded-2xl p-6 shadow-xl">
-    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 pb-4 border-b border-darkborder">
+  <!-- Trade History -->
+  <div class="term-panel p-4">
+    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 pb-3 border-b border-white/[0.06] mb-3">
       <div>
-        <h2 class="text-lg font-bold text-white flex items-center gap-2">
-          <span>📜</span> บันทึกประวัติการเทรด (Trade History & Settle Journal)
-        </h2>
-        <p class="text-xs text-slate-400 mt-0.5">
-          ประวัติการเปิด-ปิดสัญญาและผลลัพธ์รายรอบตามระบบ
-        </p>
+        <h2 class="text-sm font-semibold text-zinc-100">Trade History &amp; Settle Journal</h2>
+        <p class="text-[11px] text-zinc-400 mt-0.5">ประวัติการเปิด-ปิดสัญญาและผลลัพธ์</p>
       </div>
 
-      <!-- Filter Dropdown -->
-      <div class="flex items-center space-x-2">
-        <label for="portfolioFilter" class="text-xs text-slate-400">กรองพอร์ต:</label>
-        <select id="portfolioFilter" onchange="filterTradeHistory()" class="bg-slate-900 border border-slate-700 rounded-lg px-3 py-1.5 text-xs text-slate-200 focus:outline-none focus:border-indigo-500">
-          <option value="all">ทั้งหมด (All Portfolios)</option>
-          <option value="1">พอร์ต 1 (Daily C1/P1)</option>
-          <option value="2">พอร์ต 2 (Daily C2/P2)</option>
-          <option value="3">พอร์ต 3 (Weekly C1/P1)</option>
-          <option value="4">พอร์ต 4 (Weekly C2/P2)</option>
+      <div class="flex items-center gap-2">
+        <label for="portfolioFilter" class="text-xs text-zinc-400">Filter</label>
+        <select id="portfolioFilter" onchange="filterTradeHistory()" class="term-input px-3 py-1.5 text-xs">
+          <option value="all">ทุกพอร์ต (All)</option>
+          <option value="1">Port 1 (Daily C1/P1)</option>
+          <option value="2">Port 2 (Daily C2/P2)</option>
+          <option value="3">Port 3 (Weekly C1/P1)</option>
+          <option value="4">Port 4 (Weekly C2/P2)</option>
         </select>
       </div>
     </div>
 
-    <div class="overflow-x-auto mt-4">
-      <table class="w-full text-left text-xs" id="tradeHistoryTable">
-        <thead class="bg-slate-900/60 text-slate-400 uppercase text-[11px] font-semibold border-b border-darkborder">
+    <div class="overflow-x-auto border border-white/[0.06] rounded-lg">
+      <table class="term-table w-full text-left text-xs" id="tradeHistoryTable">
+        <thead>
           <tr>
-            <th class="py-3 px-3">วันที่ Expiry</th>
-            <th class="py-3 px-3">พอร์ตโฟลิโอ</th>
-            <th class="py-3 px-3">Call Strike</th>
-            <th class="py-3 px-3">Put Strike</th>
-            <th class="py-3 px-3">ราคาปิด Settle</th>
-            <th class="py-3 px-3">เบี้ยรับรวม</th>
-            <th class="py-3 px-3">ผลตอบแทนสุทธิ</th>
-            <th class="py-3 px-3">Equity คงเหลือ</th>
-            <th class="py-3 px-3">บันทึกผลการเทรด</th>
+            <th class="py-2.5 px-3">Expiry</th>
+            <th class="py-2.5 px-3">Port</th>
+            <th class="py-2.5 px-3 text-right">Call Strike</th>
+            <th class="py-2.5 px-3 text-right">Put Strike</th>
+            <th class="py-2.5 px-3 text-right">Settle Price</th>
+            <th class="py-2.5 px-3 text-right">Premium</th>
+            <th class="py-2.5 px-3 text-right">Net PnL</th>
+            <th class="py-2.5 px-3 text-right">Equity After</th>
+            <th class="py-2.5 px-3">Outcome</th>
           </tr>
         </thead>
-        <tbody class="divide-y divide-darkborder/50 text-slate-200">
+        <tbody class="font-mono text-[11px] text-zinc-200">
           {% for h in history %}
           {% set win = h.status == 'SETTLED_WIN' %}
-          <tr class="hover:bg-slate-800/40 transition trade-row" data-portfolio="{{ h.portfolio_id }}">
-            <td class="py-3 px-3 font-medium text-white whitespace-nowrap">
-              {{ h.expiry_date }}
-              <span class="text-[10px] text-slate-400 block">{{ h.cycle_type|upper }}</span>
+          <tr class="trade-row" data-portfolio="{{ h.portfolio_id }}">
+            <td class="py-2.5 px-3 whitespace-nowrap">
+              <span class="font-semibold text-zinc-100">{{ h.expiry_date }}</span>
+              <span class="text-[10px] text-zinc-500 block">{{ h.cycle_type|upper }}</span>
             </td>
-            <td class="py-3 px-3">
-              <span class="px-2 py-0.5 rounded text-[11px] font-bold {% if h.portfolio_id == 1 %}bg-emerald-500/20 text-emerald-400 border border-emerald-500/30{% elif h.portfolio_id == 2 %}bg-sky-500/20 text-sky-400 border border-sky-500/30{% elif h.portfolio_id == 3 %}bg-purple-500/20 text-purple-400 border border-purple-500/30{% else %}bg-amber-500/20 text-amber-400 border border-amber-500/30{% endif %}">
-                พอร์ต {{ h.portfolio_id }}
+            <td class="py-2.5 px-3">
+              <span class="px-1.5 py-0.5 rounded text-[10px] font-semibold {% if h.portfolio_id == 1 %}bg-emerald-500/10 text-emerald-400 border border-emerald-500/20{% elif h.portfolio_id == 2 %}bg-sky-500/10 text-sky-400 border border-sky-500/20{% elif h.portfolio_id == 3 %}bg-purple-500/10 text-purple-400 border border-purple-500/20{% else %}bg-amber-500/10 text-amber-400 border border-amber-500/20{% endif %}">
+                P{{ h.portfolio_id }}
               </span>
             </td>
-            <td class="py-3 px-3 font-mono text-rose-300">
-              ${{ "{:,.0f}".format(h.call_strike) }}
-            </td>
-            <td class="py-3 px-3 font-mono text-emerald-300">
-              ${{ "{:,.0f}".format(h.put_strike) }}
-            </td>
-            <td class="py-3 px-3 font-bold text-white font-mono">
-              ${{ "{:,.2f}".format(h.settlement_price) if h.settlement_price else '-' }}
-            </td>
-            <td class="py-3 px-3 font-bold text-amber-300">
-              +${{ "{:,.2f}".format(h.total_premium_collected_usd) }}
-            </td>
-            <td class="py-3 px-3 whitespace-nowrap">
+            <td class="py-2.5 px-3 text-right text-rose-400">${{ "{:,.0f}".format(h.call_strike) }}</td>
+            <td class="py-2.5 px-3 text-right text-emerald-400">${{ "{:,.0f}".format(h.put_strike) }}</td>
+            <td class="py-2.5 px-3 text-right font-semibold text-zinc-100">${{ "{:,.2f}".format(h.settlement_price) if h.settlement_price else '-' }}</td>
+            <td class="py-2.5 px-3 text-right text-amber-400">+${{ "{:,.2f}".format(h.total_premium_collected_usd) }}</td>
+            <td class="py-2.5 px-3 text-right whitespace-nowrap">
               {% if h.net_pnl_usd is not none %}
-              <span class="font-bold {% if h.net_pnl_usd >= 0 %}text-emerald-400{% else %}text-rose-400{% endif %}">
-                {% if h.net_pnl_usd >= 0 %}+{% endif %}{{ "{:,.2f}".format(h.net_pnl_usd) }} USD
+              <span class="font-semibold {% if h.net_pnl_usd >= 0 %}text-emerald-400{% else %}text-rose-400{% endif %}">
+                {% if h.net_pnl_usd >= 0 %}+{% endif %}{{ "{:,.2f}".format(h.net_pnl_usd) }}
               </span>
               <span class="text-[10px] block {% if h.net_pnl_pct >= 0 %}text-emerald-400/80{% else %}text-rose-400/80{% endif %}">
                 ({% if h.net_pnl_pct >= 0 %}+{% endif %}{{ "{:.2f}".format(h.net_pnl_pct) }}%)
               </span>
-              {% else %}
-              -
-              {% endif %}
+              {% else %}-{% endif %}
             </td>
-            <td class="py-3 px-3 font-black text-white whitespace-nowrap">
-              ${{ "{:,.2f}".format(h.equity_after_usd) if h.equity_after_usd else '-' }}
-            </td>
-            <td class="py-3 px-3 text-xs">
+            <td class="py-2.5 px-3 text-right font-semibold text-zinc-100 whitespace-nowrap">${{ "{:,.2f}".format(h.equity_after_usd) if h.equity_after_usd else '-' }}</td>
+            <td class="py-2.5 px-3 font-sans text-xs">
               {% if win %}
-              <span class="inline-flex items-center px-2 py-0.5 rounded text-[11px] font-bold bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 mb-0.5">
-                🎯 ชนะในกรอบ
-              </span>
+              <span class="px-1.5 py-0.5 rounded text-[10px] font-medium bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">WIN IN RANGE</span>
               {% elif h.status == 'EXERCISED_CALL' %}
-              <span class="inline-flex items-center px-2 py-0.5 rounded text-[11px] font-bold bg-amber-500/20 text-amber-300 border border-amber-500/30 mb-0.5">
-                🚀 Call ทะลุกรอบ
-              </span>
+              <span class="px-1.5 py-0.5 rounded text-[10px] font-medium bg-amber-500/10 text-amber-300 border border-amber-500/20">CALL EXERCISED</span>
               {% else %}
-              <span class="inline-flex items-center px-2 py-0.5 rounded text-[11px] font-bold bg-rose-500/20 text-rose-300 border border-rose-500/30 mb-0.5">
-                🩸 Put หลุดกรอบ
-              </span>
+              <span class="px-1.5 py-0.5 rounded text-[10px] font-medium bg-rose-500/10 text-rose-300 border border-rose-500/20">PUT EXERCISED</span>
               {% endif %}
-              <span class="text-[11px] text-slate-400 block">{{ h.outcome_note }}</span>
+              <span class="text-[11px] text-zinc-400 block mt-0.5">{{ h.outcome_note }}</span>
             </td>
           </tr>
           {% endfor %}
@@ -376,13 +293,11 @@
       </table>
     </div>
   </div>
-
 </div>
 
-<!-- Chart.js Script for Performance Visualization -->
 <script>
   const chartRawData = {{ chart | tojson }};
-  let currentMetric = 'pct'; // 'pct' or 'usd'
+  let currentMetric = 'pct';
   let perfChart = null;
 
   function initPerformanceChart() {
@@ -393,8 +308,8 @@
     const dataPort2 = chartRawData.port2.map(x => currentMetric === 'pct' ? x.pct : x.equity);
     const dataPort3 = chartRawData.port3.map(x => currentMetric === 'pct' ? x.pct : x.equity);
     const dataPort4 = chartRawData.port4.map(x => currentMetric === 'pct' ? x.pct : x.equity);
-    const dataBtc = currentMetric === 'pct' 
-      ? chartRawData.btc_perf 
+    const dataBtc = currentMetric === 'pct'
+      ? chartRawData.btc_perf
       : chartRawData.btc_perf.map(p => 10000.0 * (1.0 + p / 100.0));
 
     perfChart = new Chart(ctx, {
@@ -402,74 +317,27 @@
       data: {
         labels: labels,
         datasets: [
-          {
-            label: 'พอร์ต 1: Daily C1/P1',
-            data: dataPort1,
-            borderColor: '#10b981',
-            backgroundColor: 'rgba(16, 185, 129, 0.1)',
-            borderWidth: 2.5,
-            tension: 0.25,
-            pointRadius: 3,
-            pointHoverRadius: 6,
-          },
-          {
-            label: 'พอร์ต 2: Daily C2/P2',
-            data: dataPort2,
-            borderColor: '#0ea5e9',
-            backgroundColor: 'rgba(14, 165, 233, 0.1)',
-            borderWidth: 2.5,
-            tension: 0.25,
-            pointRadius: 3,
-            pointHoverRadius: 6,
-          },
-          {
-            label: 'พอร์ต 3: Weekly C1/P1',
-            data: dataPort3,
-            borderColor: '#a855f7',
-            backgroundColor: 'rgba(168, 85, 247, 0.1)',
-            borderWidth: 2.5,
-            tension: 0.25,
-            pointRadius: 4,
-            pointHoverRadius: 6,
-          },
-          {
-            label: 'พอร์ต 4: Weekly C2/P2',
-            data: dataPort4,
-            borderColor: '#f59e0b',
-            backgroundColor: 'rgba(245, 158, 11, 0.1)',
-            borderWidth: 2.5,
-            tension: 0.25,
-            pointRadius: 4,
-            pointHoverRadius: 6,
-          },
-          {
-            label: 'BTC Benchmark (Buy & Hold)',
-            data: dataBtc,
-            borderColor: '#94a3b8',
-            borderWidth: 1.5,
-            borderDash: [5, 5],
-            tension: 0.25,
-            pointRadius: 0,
-            pointHoverRadius: 4,
-          }
+          { label: 'Port 1: Daily C1/P1', data: dataPort1, borderColor: '#10b981', borderWidth: 2, tension: 0.2, pointRadius: 2.5, pointHoverRadius: 5 },
+          { label: 'Port 2: Daily C2/P2', data: dataPort2, borderColor: '#0ea5e9', borderWidth: 2, tension: 0.2, pointRadius: 2.5, pointHoverRadius: 5 },
+          { label: 'Port 3: Weekly C1/P1', data: dataPort3, borderColor: '#a855f7', borderWidth: 2, tension: 0.2, pointRadius: 3, pointHoverRadius: 5 },
+          { label: 'Port 4: Weekly C2/P2', data: dataPort4, borderColor: '#f59e0b', borderWidth: 2, tension: 0.2, pointRadius: 3, pointHoverRadius: 5 },
+          { label: 'BTC Hold Benchmark', data: dataBtc, borderColor: '#71717a', borderWidth: 1.5, borderDash: [4, 4], tension: 0.2, pointRadius: 0, pointHoverRadius: 4 }
         ]
       },
       options: {
         responsive: true,
         maintainAspectRatio: false,
-        interaction: {
-          mode: 'index',
-          intersect: false,
-        },
+        interaction: { mode: 'index', intersect: false },
         plugins: {
           legend: { display: false },
           tooltip: {
-            backgroundColor: '#0f172a',
-            borderColor: '#334155',
+            backgroundColor: '#111216',
+            borderColor: 'rgba(255, 255, 255, 0.14)',
             borderWidth: 1,
-            titleColor: '#ffffff',
-            bodyColor: '#cbd5e1',
-            padding: 12,
+            titleColor: '#f4f4f5',
+            bodyColor: '#d4d4d8',
+            padding: 10,
+            cornerRadius: 6,
             callbacks: {
               label: function(context) {
                 let label = context.dataset.label || '';
@@ -485,15 +353,12 @@
           }
         },
         scales: {
-          x: {
-            grid: { color: 'rgba(51, 65, 85, 0.3)' },
-            ticks: { color: '#94a3b8', font: { size: 11 } }
-          },
+          x: { grid: { color: 'rgba(255, 255, 255, 0.04)' }, ticks: { color: '#71717a', font: { family: "'JetBrains Mono', monospace", size: 10 } } },
           y: {
-            grid: { color: 'rgba(51, 65, 85, 0.4)' },
+            grid: { color: 'rgba(255, 255, 255, 0.045)' },
             ticks: {
-              color: '#94a3b8',
-              font: { size: 11 },
+              color: '#71717a',
+              font: { family: "'JetBrains Mono', monospace", size: 10 },
               callback: function(val) {
                 return currentMetric === 'pct' ? (val >= 0 ? '+' : '') + val + '%' : '$' + val.toLocaleString();
               }
@@ -512,36 +377,27 @@
     const btnUsd = document.getElementById('btnViewUsd');
 
     if (metric === 'pct') {
-      btnPct.className = 'px-3 py-1.5 rounded-md text-xs font-semibold bg-emerald-600 text-white shadow transition';
-      btnUsd.className = 'px-3 py-1.5 rounded-md text-xs font-semibold text-slate-400 hover:text-white transition';
+      btnPct.className = 'px-3 py-1 rounded text-xs font-medium bg-emerald-600 text-white transition-colors';
+      btnUsd.className = 'px-3 py-1 rounded text-xs font-medium text-zinc-400 hover:text-zinc-200 transition-colors';
     } else {
-      btnUsd.className = 'px-3 py-1.5 rounded-md text-xs font-semibold bg-emerald-600 text-white shadow transition';
-      btnPct.className = 'px-3 py-1.5 rounded-md text-xs font-semibold text-slate-400 hover:text-white transition';
+      btnUsd.className = 'px-3 py-1 rounded text-xs font-medium bg-emerald-600 text-white transition-colors';
+      btnPct.className = 'px-3 py-1 rounded text-xs font-medium text-zinc-400 hover:text-zinc-200 transition-colors';
     }
 
-    if (perfChart) {
-      perfChart.destroy();
-    }
+    if (perfChart) perfChart.destroy();
     initPerformanceChart();
   }
 
   function filterTradeHistory() {
     const sel = document.getElementById('portfolioFilter').value;
-    const rows = document.querySelectorAll('.trade-row');
-    rows.forEach(r => {
+    document.querySelectorAll('.trade-row').forEach(r => {
       const pid = r.getAttribute('data-portfolio');
-      if (sel === 'all' || sel === pid) {
-        r.style.display = '';
-      } else {
-        r.style.display = 'none';
-      }
+      r.style.display = (sel === 'all' || sel === pid) ? '' : 'none';
     });
   }
 
   async function resetPortfolios() {
-    if (!confirm('คุณต้องการรีเซ็ตข้อมูล Paper Trade ทั้ง 4 พอร์ตกลับเป็นเงินต้น $10,000 ใช่หรือไม่?')) {
-      return;
-    }
+    if (!confirm('คุณต้องการรีเซ็ตข้อมูล Paper Trade ทั้ง 4 พอร์ตกลับเป็นเงินต้น $10,000 ใช่หรือไม่?')) return;
     try {
       const res = await fetch('/api/paper_trade/reset', { method: 'POST' });
       const data = await res.json();
