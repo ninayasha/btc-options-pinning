@@ -1,1 +1,4 @@
-{}
+{
+  "tests/test_eth_collection.py::test_eth_collection_isolation": true,
+  "tests/test_ibit_collection.py::test_ibit_collection_isolation": true
+}
